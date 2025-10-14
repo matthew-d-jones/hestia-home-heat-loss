@@ -2,6 +2,7 @@ import streamlit as st
 from datetime import datetime, timedelta
 import pandas as pd
 from pathlib import Path
+import math
 
 from materials import MaterialType, Material
 
@@ -25,6 +26,7 @@ def _materials_ui():
         Material(name="PVC Double Glazed", type=MaterialType.WINDOW, u_value=1.8),
         Material(name="PVC Triple Glazed", type=MaterialType.WINDOW, u_value=1.0),
         Material(name="Solid Timber Door", type=MaterialType.DOOR, u_value=3.0),
+        Material(name="Composite Door", type=MaterialType.DOOR, u_value=1.5),
         Material(
             name="Suspended Floor", type=MaterialType.SUSPENDED_FLOOR, u_value=1.0
         ),
@@ -147,13 +149,29 @@ def _data_ui():
             "Select a date range",
             min_value=start_date,
             max_value=end_date,
-            value=(start_date, start_date + timedelta(days=7)),
+            value=(start_date, start_date + timedelta(days=365)),
             step=timedelta(days=1),
         )
         time_filtered_temperature_data = _get_temperatures_in_date_range(
             selected_date_range
         )
-        st.line_chart(time_filtered_temperature_data)
+        time_filtered_temperature_data = _subsample(time_filtered_temperature_data)
+        st.line_chart(
+            time_filtered_temperature_data,
+            x_label="Datetime",
+            y_label="Temperature in Nottingham (degrees C)",
+        )
+
+
+@st.cache_data
+def _subsample(time_filtered_temperature_data: pd.DataFrame) -> pd.DataFrame:
+    # Subsample data to avoid trying to plot too many points
+    max_points = 4000
+    if time_filtered_temperature_data.size > max_points:
+        return time_filtered_temperature_data.iloc[
+            :: math.floor(time_filtered_temperature_data.size / max_points), :
+        ]
+    return time_filtered_temperature_data
 
 
 @st.cache_data

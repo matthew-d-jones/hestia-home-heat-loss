@@ -13,9 +13,14 @@ def main_ui():
 
 
 def _materials_ui():
-    materials = [Material(name="Solid Brick", type=MaterialType.WALL),
-                 Material(name="Insulated Cavity", type=MaterialType.WALL),
-                 Material(name="PVC Double Glazed", type=MaterialType.WINDOW)]
+    # https://www.designingbuildings.co.uk/wiki/U-values
+    materials = [Material(name="Solid Brick", type=MaterialType.WALL, u_value=2),
+                 Material(name="Insulated Cavity", type=MaterialType.WALL, u_value=0.18),
+                 Material(name="PVC Double Glazed", type=MaterialType.WINDOW, u_value=1.5),
+                 Material(name="PVC Triple Glazed", type=MaterialType.WINDOW, u_value=0.9),
+                 Material(name="Solid Timber Door", type=MaterialType.DOOR, u_value=3),
+                 Material(name="Floor", type=MaterialType.FLOOR, u_value=0.5),  # update u value
+                 Material(name="Roof", type=MaterialType.ROOF, u_value=0.5)]  # update u value
 
     def _add_new_material():
         materials.append(Material())
@@ -27,7 +32,7 @@ def _materials_ui():
         with col2:
             st.text("Type")
         with col3:
-            st.text("U Value (UNITS)")
+            st.markdown("U Value (m<sup>2</sup>K)", unsafe_allow_html=True)
         for material_number, material in enumerate(materials):
             with col1:
                 st.text_input(key=f"name_{material_number}", label="Material Name", value=material.name,

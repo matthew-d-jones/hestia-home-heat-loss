@@ -5,7 +5,7 @@ from enum import StrEnum
 class MaterialType(StrEnum):
     WALL = "Wall"
     FLOOR = "Floor"
-    CEILING = "Ceiling"
+    ROOF = "Ceiling"
     WINDOW = "Window"
     DOOR = "Door"
 

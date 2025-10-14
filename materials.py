@@ -4,8 +4,9 @@ from enum import StrEnum
 
 class MaterialType(StrEnum):
     WALL = "Wall"
-    FLOOR = "Floor"
-    ROOF = "Ceiling"
+    SUSPENDED_FLOOR = "Suspended Floor"
+    SOLID_FLOOR = "Solid Floor"
+    ROOF = "Roof"
     WINDOW = "Window"
     DOOR = "Door"
 

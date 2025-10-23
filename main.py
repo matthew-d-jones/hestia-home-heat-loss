@@ -1,10 +1,14 @@
 import streamlit as st
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time
 import pandas as pd
 from pathlib import Path
 import math
 
 from materials import MaterialType, Material
+
+TIMESTAMP_COLUMN = "timestamp"
+TEMPERATURE_COLUMN = "temperature"
+HEAT_LOSS_COLUMN = "Heat Loss (kWh)"
 
 
 def main_ui():
@@ -119,10 +123,13 @@ def _rooms_ui():
 
 def _ventilation_ui():
     # https://www.designingbuildings.co.uk/wiki/Air_change_rates
+    # https://docs.openenergymonitor.org/heatpumps/air_change_rate_calculations.html
+    # CIBSE values are usually worse case scenario and are 1-3 depending on room type
+    # for a house built pre-2000 (3 for small rooms like bathroom and WC).
+    # 1.5 seems like a reasonable guess to use as an average
+
     with st.expander("Ventilation", expanded=True):
-        air_changes_per_hour = st.number_input(
-            label="Air Changes per Hour", value=5.0
-        )  # Passivhaus requires < 0.6
+        air_changes_per_hour = st.number_input(label="Air Changes per Hour", value=1.5)
         volume = st.number_input(label="Total volume of house (m^3)", value=5 * 6 * 6)
 
     # delta_t = design_indoor_temperature - design_outdoor_temperature
@@ -132,7 +139,7 @@ def _ventilation_ui():
 @st.cache_data
 def _get_temperature_data() -> pd.DataFrame:
     temperature_data = pd.read_csv(Path("data") / "nottingham_temperatures.csv")
-    temperature_data = temperature_data.set_index("timestamp")
+    temperature_data = temperature_data.set_index(TIMESTAMP_COLUMN)
     temperature_data = temperature_data.drop("Unnamed: 0", axis=1)
     temperature_data = temperature_data.set_index(
         pd.to_datetime(temperature_data.index)
@@ -155,18 +162,47 @@ def _data_ui():
         time_filtered_temperature_data = _get_temperatures_in_date_range(
             selected_date_range
         )
-        time_filtered_temperature_data = _subsample(time_filtered_temperature_data)
+        plottable_temperature_data = _subsample(time_filtered_temperature_data)
         st.line_chart(
-            time_filtered_temperature_data,
+            plottable_temperature_data,
             x_label="Datetime",
             y_label="Temperature in Nottingham (degrees C)",
+        )
+        col1, col2, col3, col4 = st.columns(4)
+        with col1:
+            cost_per_kwh = st.number_input(label="Cost per kWh (p)", value=45.0)
+        with col2:
+            heating_system_efficiency = st.number_input(
+                label="Heating system efficiency (%)", value=90
+            )
+        with col3:
+            min_day_temperature = st.number_input(
+                label="Minimum day temperature (degrees C)", value=18
+            )
+        with col4:
+            min_night_temperature = st.number_input(
+                label="Minimum day temperature (degrees C)", value=15
+            )
+
+        def calculate_heat_loss(row: pd.Series):
+            timestamp = row.name.to_pydatetime().time()
+            target_temperature = (
+                min_day_temperature
+                if time(6, 0) < timestamp < time(22, 0)
+                else min_night_temperature
+            )
+            delta_t = target_temperature - int(row.iloc[0])
+            return 0 if delta_t <= 0.0 else 1.0
+
+        time_filtered_temperature_data[HEAT_LOSS_COLUMN] = (
+            time_filtered_temperature_data.apply(calculate_heat_loss, axis=1)
         )
 
 
 @st.cache_data
 def _subsample(time_filtered_temperature_data: pd.DataFrame) -> pd.DataFrame:
     # Subsample data to avoid trying to plot too many points
-    max_points = 4000
+    max_points = 500
     if time_filtered_temperature_data.size > max_points:
         return time_filtered_temperature_data.iloc[
             :: math.floor(time_filtered_temperature_data.size / max_points), :

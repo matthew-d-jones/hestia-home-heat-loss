@@ -1,5 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
+from uuid import UUID, uuid4
 
 
 class MaterialType(StrEnum):
@@ -13,7 +14,7 @@ class MaterialType(StrEnum):
 
 @dataclass
 class Material:
+    id: UUID = field(default_factory=uuid4)
     name: str = ""
     type: MaterialType = MaterialType.WALL
-    u_value: float = 1.0
-
+    u_value: float = 1.0  # m^2 K

@@ -28,8 +28,10 @@ def _initialise_data():
             # update u value, assume air temp on lower surface
             Material(name="Solid Floor", type=MaterialType.SOLID_FLOOR, u_value=1.0),
             # update u value, assume ground temp on lower surface (~10 degrees)
-            Material(name="Roof", type=MaterialType.ROOF, u_value=0.5),
-        ]  # update u value
+            Material(name="Ceiling (100mm rockwool insulation)", type=MaterialType.ROOF, u_value=0.22),
+            Material(name="Ceiling (200mm rockwool insulation)", type=MaterialType.ROOF, u_value=0.15),
+            Material(name="Ceiling (300mm rockwool insulation)", type=MaterialType.ROOF, u_value=0.11),
+        ]
 
     if "rooms" not in st.session_state:
         st.session_state.rooms = [

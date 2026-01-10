@@ -1,6 +1,7 @@
 import streamlit as st
-from room import Room
+from room import Room, Surface
 from uuid import UUID
+import pandas as pd
 
 
 def rooms_ui():
@@ -42,6 +43,16 @@ def room_ui(index: int):
     with col1:
         st.session_state.rooms[index].name = st.text_input(label="Edit room name", key=f"{current_room.id}_name_edit",
                                                            value=current_room.name)
+
+        st.session_state.rooms[index].volume = st.number_input(label="Room volume in m^3",
+                                                               key=f"{current_room.id}_volume_edit",
+                                                               value=current_room.volume)
+        st.session_state.rooms[index].air_changes_per_hour = st.number_input(label="Air Changes Per Hour",
+                                                                             key=f"{current_room.id}_acph_edit",
+                                                                             value=current_room.air_changes_per_hour,
+                                                                             format="%0.1f", step=0.5)
+        # delta_t = design_indoor_temperature - design_outdoor_temperature
+        # heat_loss = 0.33 * volume * air_changes_per_hour * delta_t
     with col2:
         st.button(
             key=f"delete_{current_room.id}",
@@ -49,9 +60,27 @@ def room_ui(index: int):
             on_click=_delete_room,
             args=(current_room.id,),
         )
+        recommended_acph_values = pd.DataFrame({
+            "Built before 2000": ["1.5", "1.5", "2.0", "3.0", "2.0", "1.0", "3.0", "2.0", "1.5", "1.0"],
+            "Built between 2000 and 2006": ["1.0", "1.0", "1.5", "2.0", "1.0", "1.0", "1.5", "1.5", "1.5", "0.5"],
+            "Built after 2006": ["0.5", "0.5", "0.5", "0.5", "0.5", "0.5", "0.5", "1.5", "0.5", "0.5"],
+        }, index=["Living Room", "Dining Room", "Kitchen", "Utility Room", "Hall/Landing", "Bedroom", "Bathroom",
+                  "Cloakroom WC", "Study", "Store Room"],)
+        st.text("Recommended Air Change Rates:")
+        st.table(recommended_acph_values)
 
-    with st.expander("External Walls", expanded=False):
-        pass
+    def _add_surface():
+        st.session_state.rooms[index].surfaces.append(Surface(material=st.session_state.materials[0]))
 
-    # doors
-    # windows
+    with st.expander("External Surfaces", expanded=True):
+        tabs_col, new_surface_col = st.columns((6, 1))
+        with tabs_col:
+            surface_names = [surface.name for surface in st.session_state.rooms[index].surfaces]
+            if surface_names:
+                tabs = st.tabs(surface_names)
+
+        with new_surface_col:
+            st.button(key=f"{current_room.id}_add_surface", label="Add surface", on_click=_add_surface)
+
+        # doors
+        # windows

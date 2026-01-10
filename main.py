@@ -12,7 +12,6 @@ def main_ui():
     _main_params_ui()
     materials_ui()
     rooms_ui()
-    _ventilation_ui()
     data_ui()
 
 
@@ -27,25 +26,6 @@ def _main_params_ui():
         design_ground_temperature = st.number_input(
             label="Design Ground Temperature (degrees C)", value=10.0
         )
-
-
-def _ventilation_ui():
-    # https://www.designingbuildings.co.uk/wiki/Air_change_rates
-    # https://docs.openenergymonitor.org/heatpumps/air_change_rate_calculations.html
-    # CIBSE values are usually worse case scenario and are 1-3 depending on room type
-    # for a house built pre-2000 (3 for small rooms like bathroom and WC).
-    # 1.5 seems like a reasonable guess to use as an average
-
-    with st.expander("Ventilation", expanded=False):
-        col1, col2 = st.columns(2)
-        with col1:
-            air_changes_per_hour = st.number_input(label="Air Changes per Hour", value=1.5)
-            volume = st.number_input(label="Total volume of house (m^3)", value=5 * 6 * 6)
-        with col2:
-            st.image("air_changes.JPG", width=600)
-
-    # delta_t = design_indoor_temperature - design_outdoor_temperature
-    # heat_loss = 0.33 * volume * air_changes_per_hour * delta_t
 
 
 main_ui()

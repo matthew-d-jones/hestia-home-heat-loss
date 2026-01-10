@@ -3,9 +3,10 @@ from materials import Material
 from uuid import uuid4, UUID
 
 @dataclass
-class ExternalWall:
+class Surface:
     material: Material
-    area: float  # m^2
+    name: str = "New wall, floor or ceiling surface"
+    area: float = 0  # m^2
     id: UUID = field(default_factory=uuid4)
 
 
@@ -20,7 +21,8 @@ class DoorOrWindow:
 @dataclass
 class Room:
     name: str = "New Room"
-    external_walls: list[ExternalWall] = field(default_factory=list)
+    surfaces: list[Surface] = field(default_factory=list)
     doors_and_windows: list[DoorOrWindow] = field(default_factory=list)
-    volume: float = 0  # m^3
+    volume: float = 0.  # m^3
+    air_changes_per_hour: float = 0.
     id: UUID = field(default_factory=uuid4)

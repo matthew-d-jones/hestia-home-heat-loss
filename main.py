@@ -2,15 +2,16 @@ import streamlit as st
 
 from data_interface import data_ui
 from materials_interface import materials_ui
+from rooms_interface import rooms_ui
 
 
 def main_ui():
     st.set_page_config(layout="wide")
-    st.title("Heat Loss Calcs")
+    st.title("Heat Loss Calculations")
 
     _main_params_ui()
     materials_ui()
-    _rooms_ui()
+    rooms_ui()
     _ventilation_ui()
     data_ui()
 
@@ -28,24 +29,6 @@ def _main_params_ui():
         )
 
 
-def _rooms_ui():
-    with st.expander("Rooms", expanded=True):
-        tabs_col, new_room_col = st.columns((6, 1))
-        with tabs_col:
-            rooms = [
-                "kitchen",
-                "living room",
-                "bathroom",
-                "hallway",
-                "bedroom 1",
-                "bedroom 2",
-                "bedroom 3",
-            ]
-            st.tabs(rooms)
-        with new_room_col:
-            st.button(label="Add room")
-
-
 def _ventilation_ui():
     # https://www.designingbuildings.co.uk/wiki/Air_change_rates
     # https://docs.openenergymonitor.org/heatpumps/air_change_rate_calculations.html
@@ -53,7 +36,7 @@ def _ventilation_ui():
     # for a house built pre-2000 (3 for small rooms like bathroom and WC).
     # 1.5 seems like a reasonable guess to use as an average
 
-    with st.expander("Ventilation", expanded=True):
+    with st.expander("Ventilation", expanded=False):
         col1, col2 = st.columns(2)
         with col1:
             air_changes_per_hour = st.number_input(label="Air Changes per Hour", value=1.5)

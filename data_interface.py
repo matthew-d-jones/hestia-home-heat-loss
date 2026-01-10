@@ -25,7 +25,7 @@ def data_ui():
     start_date = datetime(2009, 1, 1)
     end_date = datetime(2024, 12, 31)
 
-    with st.expander("Data", expanded=True):
+    with st.expander("Data", expanded=False):
         selected_date_range = st.slider(
             "Select a date range",
             min_value=start_date,

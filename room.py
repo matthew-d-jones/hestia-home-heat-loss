@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 from materials import Material
-from uuid import uuid4, UUID
+
+from uuid import UUID, uuid4
+
 
 @dataclass
 class Surface:
@@ -23,6 +25,6 @@ class Room:
     name: str = "New Room"
     surfaces: list[Surface] = field(default_factory=list)
     doors_and_windows: list[DoorOrWindow] = field(default_factory=list)
-    volume: float = 0.  # m^3
-    air_changes_per_hour: float = 0.
+    volume: float = 0.0  # m^3
+    air_changes_per_hour: float = 0.0
     id: UUID = field(default_factory=uuid4)

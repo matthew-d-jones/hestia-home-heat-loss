@@ -16,8 +16,14 @@ for year in tqdm(range(2009, 2025)):
                 for hourly_data in daily_data["hourly"]:
                     split_date = hourly_data["UTCdate"].split("-")
                     temperature_data.loc[row_index] = [
-                        datetime(year=int(split_date[0]), month=int(split_date[1]), day=int(split_date[2]),
-                                 hour=int(int(hourly_data["UTCtime"]) / 100)), hourly_data["tempC"]]
+                        datetime(
+                            year=int(split_date[0]),
+                            month=int(split_date[1]),
+                            day=int(split_date[2]),
+                            hour=int(int(hourly_data["UTCtime"]) / 100),
+                        ),
+                        hourly_data["tempC"],
+                    ]
                     row_index += 1
 
 temperature_data.sort_values("timestamp")

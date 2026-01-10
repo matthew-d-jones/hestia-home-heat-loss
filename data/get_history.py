@@ -5,7 +5,7 @@ import calendar
 
 base_url = "http://api.worldweatheronline.com/premium/v1/past-weather.ashx"
 year = 2009
-for month in range(1,13):
+for month in range(1, 13):
     start_date = f"{year}-{month:02}-01"
     end_date = f"{year}-{month:02}-{calendar.monthrange(year, month)[1]}"
     params = {
@@ -16,7 +16,7 @@ for month in range(1,13):
         "extra": "utcDateTime",
         "format": "json",
         "tp": "1",
-        "includelocation": "yes"
+        "includelocation": "yes",
     }
 
     response = httpx.get(base_url, params=params)

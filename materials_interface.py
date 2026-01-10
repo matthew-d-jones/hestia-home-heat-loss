@@ -4,30 +4,15 @@ from uuid import UUID
 
 
 def materials_ui():
-    # https://www.designingbuildings.co.uk/wiki/U-values
-    if "materials" not in st.session_state:
-        st.session_state.materials = [
-            Material(name="Solid Brick", type=MaterialType.WALL, u_value=2),
-            Material(name="Insulated Cavity", type=MaterialType.WALL, u_value=0.2),
-            Material(name="PVC Double Glazed", type=MaterialType.WINDOW, u_value=1.8),
-            Material(name="PVC Triple Glazed", type=MaterialType.WINDOW, u_value=1.0),
-            Material(name="Solid Timber Door", type=MaterialType.DOOR, u_value=3.0),
-            Material(name="Composite Door", type=MaterialType.DOOR, u_value=1.5),
-            Material(
-                name="Suspended Floor", type=MaterialType.SUSPENDED_FLOOR, u_value=1.0
-            ),
-            # update u value, assume air temp on lower surface
-            Material(name="Solid Floor", type=MaterialType.SOLID_FLOOR, u_value=1.0),
-            # update u value, assume ground temp on lower surface (~10 degrees)
-            Material(name="Roof", type=MaterialType.ROOF, u_value=0.5),
-        ]  # update u value
-
     def _add_new_material():
         st.session_state.materials.append(Material())
 
     def _remove_material(material_id: UUID):
-        st.session_state.materials = [_material for _material in st.session_state.materials if
-                                      not _material.id == material_id]
+        st.session_state.materials = [
+            _material
+            for _material in st.session_state.materials
+            if not _material.id == material_id
+        ]
 
     with st.expander("Materials", expanded=False):
         col1, col2, col3, col4 = st.columns(4)

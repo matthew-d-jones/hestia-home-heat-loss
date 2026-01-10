@@ -69,6 +69,7 @@ def materials_ui():
                     label="Remove",
                     on_click=_remove_material,
                     args=(material.id,),
+                    type="primary",
                 )
 
         st.button(label="Add material", on_click=_add_new_material)

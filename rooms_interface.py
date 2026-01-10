@@ -43,6 +43,13 @@ def room_ui(index: int):
     with col1:
         st.session_state.rooms[index].name = st.text_input(label="Edit room name", key=f"{current_room.id}_name_edit",
                                                            value=current_room.name)
+        st.button(
+            key=f"delete_{current_room.id}",
+            label="Delete Room",
+            type="primary",
+            on_click=_delete_room,
+            args=(current_room.id,),
+        )
 
         st.session_state.rooms[index].volume = st.number_input(label="Room volume in m^3",
                                                                key=f"{current_room.id}_volume_edit",
@@ -54,18 +61,12 @@ def room_ui(index: int):
         # delta_t = design_indoor_temperature - design_outdoor_temperature
         # heat_loss = 0.33 * volume * air_changes_per_hour * delta_t
     with col2:
-        st.button(
-            key=f"delete_{current_room.id}",
-            label="Delete Room",
-            on_click=_delete_room,
-            args=(current_room.id,),
-        )
         recommended_acph_values = pd.DataFrame({
             "Built before 2000": ["1.5", "1.5", "2.0", "3.0", "2.0", "1.0", "3.0", "2.0", "1.5", "1.0"],
             "Built between 2000 and 2006": ["1.0", "1.0", "1.5", "2.0", "1.0", "1.0", "1.5", "1.5", "1.5", "0.5"],
             "Built after 2006": ["0.5", "0.5", "0.5", "0.5", "0.5", "0.5", "0.5", "1.5", "0.5", "0.5"],
         }, index=["Living Room", "Dining Room", "Kitchen", "Utility Room", "Hall/Landing", "Bedroom", "Bathroom",
-                  "Cloakroom WC", "Study", "Store Room"],)
+                  "Cloakroom WC", "Study", "Store Room"], )
         st.text("Recommended Air Change Rates:")
         st.table(recommended_acph_values)
 

@@ -5,16 +5,19 @@ from materials_interface import materials_ui
 from rooms_interface import rooms_ui
 from materials import Material, MaterialType
 from room import Room
-import pickle
-from pathlib import Path
+
+from save_and_load import save_session_state, load_session_state
 
 
 def _initialise_data():
     # https://www.designingbuildings.co.uk/wiki/U-values
     if "materials" not in st.session_state:
         st.session_state.materials = [
-            Material(name="Solid Brick", type=MaterialType.WALL, u_value=2),
+            Material(name="Solid Brick (225mm)", type=MaterialType.WALL, u_value=2.16),
             Material(name="Insulated Cavity", type=MaterialType.WALL, u_value=0.2),
+            Material(name="EWI (80mm Wood Fibre + 225mm Solid Brick)", type=MaterialType.WALL, u_value=0.37),
+            Material(name="EWI (100mm Wood Fibre + 225mm Solid Brick)", type=MaterialType.WALL, u_value=0.31),
+            Material(name="EWI (120mm Wood Fibre + 225mm Solid Brick)", type=MaterialType.WALL, u_value=0.27),
             Material(name="PVC Double Glazed", type=MaterialType.WINDOW, u_value=1.8),
             Material(name="PVC Triple Glazed", type=MaterialType.WINDOW, u_value=1.0),
             Material(name="Solid Timber Door", type=MaterialType.DOOR, u_value=3.0),
@@ -55,26 +58,13 @@ def _calculate_heat_loss(
     return air_change_heat_loss
 
 
-def _save_session_state():
-    with Path("session_state.pickle").open("wb") as save_file:
-        pickle.dump(st.session_state, save_file)
-
-
-def _load_session_state():
-    with Path("session_state.pickle").open("wb") as save_file:
-        st.session_state = pickle.load(save_file)
-
-
 def main_ui():
     st.set_page_config(layout="wide")
     st.title("Heat Loss Calculations")
 
-    st.button("Save", on_click=_save_session_state)
-    st.button("Load", on_click=_load_session_state)
-
     _initialise_data()
 
-    with st.expander("Main Parameters", expanded=True):
+    with st.expander("Main Parameters", expanded=False):
         design_outdoor_temperature = st.number_input(
             label="Design Outdoor Temperature (degrees C)", value=-3.0
         )
@@ -85,14 +75,21 @@ def main_ui():
             label="Design Ground Temperature (degrees C)", value=10.0
         )
 
-    heat_loss = _calculate_heat_loss(
-        design_outdoor_temperature, design_indoor_temperature
-    )
-    st.markdown(f"Total heat loss: {heat_loss:.2f} W")
-
     materials_ui()
     rooms_ui()
     data_ui()
+
+    with st.sidebar:
+        col1, col2 = st.columns(2)
+        with col1:
+            st.button("Save", on_click=save_session_state)
+        with col2:
+            st.button("Load", on_click=load_session_state)
+
+        heat_loss = _calculate_heat_loss(
+            design_outdoor_temperature, design_indoor_temperature
+        )
+        st.markdown(f"Total heat loss: {heat_loss:.2f} W")
 
 
 main_ui()

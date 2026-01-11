@@ -6,6 +6,20 @@ import pandas as pd
 
 
 def rooms_ui():
+    if "rooms" not in st.session_state:
+        st.session_state.rooms = [
+            Room(name="kitchen", volume=10.0, air_changes_per_hour=1.5),
+            Room(name="living room", volume=10.0, air_changes_per_hour=1.0),
+            Room(name="bathroom", volume=10.0, air_changes_per_hour=1.5),
+            Room(name="hallway", volume=10.0, air_changes_per_hour=1.0),
+            Room(name="downstairs wc", volume=3.0, air_changes_per_hour=1.5),
+            Room(name="bedroom front large", volume=10.0, air_changes_per_hour=1.0),
+            Room(name="bedroom front small", volume=10.0, air_changes_per_hour=1.0),
+            Room(
+                name="bedroom back", volume=10.0, air_changes_per_hour=1.0, surfaces=[]
+            ),
+        ]
+
     def _add_room():
         st.session_state.rooms.append(Room())
 

@@ -23,7 +23,7 @@ def _initialise_data():
             Material(name="Solid Timber Door", type=MaterialType.DOOR, u_value=3.0),
             Material(name="Composite Door", type=MaterialType.DOOR, u_value=1.5),
             Material(
-                name="Suspended Floor", type=MaterialType.SUSPENDED_FLOOR, u_value=1.0
+                name="Uninsulated Suspended Floor", type=MaterialType.SUSPENDED_FLOOR, u_value=1.0
             ),
             # update u value, assume air temp on lower surface
             Material(name="Solid Floor", type=MaterialType.SOLID_FLOOR, u_value=1.0),

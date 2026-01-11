@@ -17,4 +17,4 @@ class Material:
     id: UUID = field(default_factory=uuid4)
     name: str = ""
     type: MaterialType = MaterialType.WALL
-    u_value: float = 1.0  # m^2 K
+    u_value: float = 1.0  # W / m^2 K

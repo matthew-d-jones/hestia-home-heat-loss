@@ -21,7 +21,7 @@ def materials_ui():
         with col2:
             st.text("Type")
         with col3:
-            st.markdown("U Value (m<sup>2</sup>K)", unsafe_allow_html=True)
+            st.markdown("U Value (W / m<sup>2</sup>K)", unsafe_allow_html=True)
         with col4:
             st.markdown("|")
 

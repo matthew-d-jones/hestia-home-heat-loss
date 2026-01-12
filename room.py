@@ -1,24 +1,29 @@
 from dataclasses import dataclass, field
-from materials import Material
 
 from uuid import UUID, uuid4
+from enum import StrEnum, auto
+
+
+class AirOrGround(StrEnum):
+    GROUND = auto()
+    AIR = auto()
 
 
 @dataclass
 class DoorOrWindow:
-    material: Material
+    material_id: UUID
     area: float  # m^2
-    wall_id: UUID  # The id of the wall the door or window is on
     id: UUID = field(default_factory=uuid4)
 
 
 @dataclass
 class Surface:
-    material: Material
+    material_id: UUID
     name: str = "New wall, floor or ceiling surface"
     area: float = 0  # m^2
     doors_and_windows: list[DoorOrWindow] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)
+    air_or_ground_contact: AirOrGround = AirOrGround.GROUND
 
 
 @dataclass

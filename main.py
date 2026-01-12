@@ -3,6 +3,7 @@ import streamlit as st
 from data_interface import data_ui
 from materials_interface import materials_ui
 from rooms_interface import rooms_ui
+from initial_data import initialise_data
 
 from save_and_load import save_session_state, load_session_state
 
@@ -36,6 +37,7 @@ def main_ui():
             label="Design Ground Temperature (degrees C)", value=10.0
         )
 
+    initialise_data()
     materials_ui()
     rooms_ui()
     data_ui()

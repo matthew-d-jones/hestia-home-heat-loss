@@ -6,13 +6,17 @@ from materials import Material, MaterialType
 def initialise_data():
     # https://www.designingbuildings.co.uk/wiki/U-values
     if "materials" not in st.session_state:
-        solid_wall = Material(name="Solid Brick (225mm)", type=MaterialType.WALL, u_value=2.16)
+        solid_wall = Material(
+            name="Solid Brick (225mm)", type=MaterialType.WALL, u_value=2.16
+        )
         ceiling_200 = Material(
-                name="Ceiling (200mm rockwool insulation)",
-                type=MaterialType.ROOF,
-                u_value=0.15,
-            )
-        double_glazing = Material(name="PVC Double Glazed", type=MaterialType.WINDOW, u_value=1.8)
+            name="Ceiling (200mm rockwool insulation)",
+            type=MaterialType.ROOF,
+            u_value=0.15,
+        )
+        double_glazing = Material(
+            name="PVC Double Glazed", type=MaterialType.WINDOW, u_value=1.8
+        )
         st.session_state.materials = [
             solid_wall,
             Material(name="Insulated Cavity", type=MaterialType.WALL, u_value=0.2),
@@ -72,14 +76,16 @@ def initialise_data():
                     Surface(
                         material_id=solid_wall.id,
                         name="back wall",
-                        area=3.15*2.4,
-                        doors_and_windows=[DoorOrWindow(material_id=double_glazing.id, area=2*1.2)]
+                        area=3.15 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=double_glazing.id, area=2 * 1.2)
+                        ],
                     ),
                     Surface(
                         material_id=ceiling_200.id,
                         name="back room ceiling",
                         area=3.15 * 3.12,
-                    )
+                    ),
                 ],
             ),
         ]

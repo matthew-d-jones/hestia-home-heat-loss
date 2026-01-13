@@ -114,7 +114,7 @@ def main_ui():
             ]
         )
         st.text("Heat loss by room:")
-        st.plotly_chart(fig, theme="streamlit", use_container_width=True)
+        st.plotly_chart(fig, theme="streamlit", width="stretch")
         st.text("Heat loss by type:")
         fig2 = go.Figure(
             data=[
@@ -124,7 +124,7 @@ def main_ui():
                 )
             ]
         )
-        st.plotly_chart(fig2, theme="streamlit", use_container_width=True)
+        st.plotly_chart(fig2, theme="streamlit", width="stretch")
 
 
 main_ui()

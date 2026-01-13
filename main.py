@@ -1,4 +1,5 @@
 import streamlit as st
+import plotly.graph_objects as go
 
 from data_interface import data_ui
 from materials_interface import materials_ui
@@ -30,7 +31,7 @@ def _calculate_heat_loss(
     design_outdoor_temperature: float,
     design_indoor_temperature: float,
     design_ground_temperature: float,
-) -> float:
+) -> tuple[float, list[float], float, float]:
     delta_t_air = design_indoor_temperature - design_outdoor_temperature
     air_change_heat_loss_by_room = [
         0.33 * room.volume * room.air_changes_per_hour * delta_t_air
@@ -63,7 +64,12 @@ def _calculate_heat_loss(
         conduction_heat_loss_by_room.append(heat_loss_by_conduction)
     conduction_heat_loss = sum(conduction_heat_loss_by_room)
 
-    return air_change_heat_loss + conduction_heat_loss
+    return air_change_heat_loss + conduction_heat_loss, [
+        vent_heat_loss + conduct_heat_loss
+        for vent_heat_loss, conduct_heat_loss in zip(
+            air_change_heat_loss_by_room, conduction_heat_loss_by_room
+        )
+    ], air_change_heat_loss, conduction_heat_loss
 
 
 def main_ui():
@@ -93,12 +99,32 @@ def main_ui():
         with col2:
             st.button("Load", on_click=load_session_state)
 
-        heat_loss = _calculate_heat_loss(
+        heat_loss, heat_loss_by_room, air_change_heat_loss, conduction_heat_loss = _calculate_heat_loss(
             design_outdoor_temperature,
             design_indoor_temperature,
             design_ground_temperature,
         )
         st.markdown(f"Total heat loss: {heat_loss:.2f} W")
+        fig = go.Figure(
+            data=[
+                go.Pie(
+                    labels=[room.name for room in st.session_state.rooms],
+                    values=heat_loss_by_room,
+                )
+            ]
+        )
+        st.text("Heat loss by room:")
+        st.plotly_chart(fig, theme="streamlit", use_container_width=True)
+        st.text("Heat loss by type:")
+        fig2 = go.Figure(
+            data=[
+                go.Pie(
+                    labels=["Ventilation Heat Loss", "Conduction Heat Loss"],
+                    values=[air_change_heat_loss, conduction_heat_loss],
+                )
+            ]
+        )
+        st.plotly_chart(fig2, theme="streamlit", use_container_width=True)
 
 
 main_ui()

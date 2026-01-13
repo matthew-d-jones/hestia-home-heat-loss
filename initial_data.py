@@ -43,6 +43,7 @@ def initialise_data():
         st.session_state.materials = [
             solid_wall,
             cavity_wall,
+            solid_insulated_ceiling,
             Material(
                 name="EWI (80mm Wood Fibre + 225mm Solid Brick)",
                 type=MaterialType.WALL,
@@ -61,6 +62,7 @@ def initialise_data():
             double_glazing,
             Material(name="PVC Triple Glazed", type=MaterialType.WINDOW, u_value=1.0),
             solid_wood_door,
+            wood_double_glazed_door,
             Material(name="Composite Door", type=MaterialType.DOOR, u_value=1.5),
             pvc_door,
             suspended_floor,

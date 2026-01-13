@@ -1,5 +1,5 @@
 import streamlit as st
-from room import Room, Surface, DoorOrWindow
+from room import Room, Surface, DoorOrWindow, AirOrGround
 from materials import Material, MaterialType
 
 
@@ -20,14 +20,29 @@ def initialise_data():
         suspended_floor = Material(
             name="Uninsulated Suspended Floor",
             type=MaterialType.SUSPENDED_FLOOR,
-            u_value=1.0,
+            u_value=0.9,  # assuming roughly perimeter/area = 1.0 from https://www.gov.scot/binaries/content/documents/govscot/publications/advice-and-guidance/2020/02/tables-of-u-values-and-thermal-conductivity/documents/6-c---u-values-of-ground-floors-and-basements/6-c---u-values-of-ground-floors-and-basements/govscot%3Adocument/6.C%2B-%2BU-values%2Bof%2Bground%2Bfloors%2Band%2Bbasements%2B%2B.pdf
         )
         solid_wood_door = Material(
             name="Solid Timber Door", type=MaterialType.DOOR, u_value=3.0
         )
+        pvc_door = Material(name="uPVC Door", type=MaterialType.DOOR, u_value=1.8)
+        solid_floor = Material(
+            name="Solid Floor", type=MaterialType.SOLID_FLOOR, u_value=1.1
+        )
+        cavity_wall = Material(
+            name="Insulated Cavity", type=MaterialType.WALL, u_value=0.2
+        )
+        wood_double_glazed_door = Material(
+            name="Wood Double Glazed Door", type=MaterialType.DOOR, u_value=2.0
+        )
+        solid_insulated_ceiling = Material(
+            name="Solid Insulated Ceiling (use for kitchen ceiling Tollerton)",
+            type=MaterialType.ROOF,
+            u_value=0.2,
+        )
         st.session_state.materials = [
             solid_wall,
-            Material(name="Insulated Cavity", type=MaterialType.WALL, u_value=0.2),
+            cavity_wall,
             Material(
                 name="EWI (80mm Wood Fibre + 225mm Solid Brick)",
                 type=MaterialType.WALL,
@@ -47,11 +62,9 @@ def initialise_data():
             Material(name="PVC Triple Glazed", type=MaterialType.WINDOW, u_value=1.0),
             solid_wood_door,
             Material(name="Composite Door", type=MaterialType.DOOR, u_value=1.5),
-            Material(name="uPVC Door", type=MaterialType.DOOR, u_value=1.8),
+            pvc_door,
             suspended_floor,
-            # update u value, assume air temp on lower surface
-            Material(name="Solid Floor", type=MaterialType.SOLID_FLOOR, u_value=1.1),
-            # update u value, assume ground temp on lower surface (~10 degrees)
+            solid_floor,
             Material(
                 name="Ceiling (100mm rockwool insulation)",
                 type=MaterialType.ROOF,
@@ -70,13 +83,73 @@ def initialise_data():
                 name="kitchen original",
                 volume=3.0 * 5.65 * 2.4,
                 air_changes_per_hour=1.5,
-                surfaces=[],
+                surfaces=[
+                    Surface(
+                        material_id=suspended_floor.id,
+                        name="floor",
+                        area=3.0 * 5.65,
+                    ),
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="side wall",
+                        area=2.5 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=pvc_door.id, area=1.2 * 2.2)
+                        ],
+                    ),
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="back wall left",
+                        area=0.5 * 2.4,
+                    ),
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="back wall right",
+                        area=0.5 * 2.4,
+                    ),
+                ],
             ),
             Room(
                 name="kitchen extension",
                 volume=2.44 * 5.0 * 2.4,
                 air_changes_per_hour=1.5,
-                surfaces=[],  # assume solid concrete floor, don't forget ceiling and velux windows
+                surfaces=[
+                    Surface(
+                        material_id=solid_floor.id,
+                        name="floor",
+                        area=2.44 * 5.0,
+                        air_or_ground_contact=AirOrGround.GROUND,
+                    ),
+                    Surface(
+                        material_id=cavity_wall.id,
+                        name="side wall left",
+                        area=2.44 * 2.4,
+                    ),
+                    Surface(
+                        material_id=cavity_wall.id,
+                        name="side wall right",
+                        area=2.44 * 2.4,
+                    ),
+                    Surface(
+                        material_id=cavity_wall.id,
+                        name="back wall",
+                        area=5.0 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(
+                                material_id=wood_double_glazed_door.id, area=4.0 * 2.2
+                            )
+                        ],
+                    ),
+                    Surface(
+                        material_id=solid_insulated_ceiling.id,
+                        name="ceiling",
+                        area=2.44 * 6.0,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=double_glazing.id, area=0.5 * 1.0),
+                            DoorOrWindow(material_id=double_glazing.id, area=0.5 * 1.0),
+                        ],
+                    ),
+                ],
             ),
             Room(
                 name="living room",

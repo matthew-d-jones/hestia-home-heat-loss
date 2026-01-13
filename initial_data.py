@@ -77,13 +77,52 @@ def initialise_data():
                 name="bathroom",
                 volume=2.5 * 2.5 * 2.4,
                 air_changes_per_hour=1.5,
-                surfaces=[],
+                surfaces=[
+                    Surface(
+                        material_id=ceiling_200.id,
+                        name="ceiling",
+                        area=2.5 * 2.5,
+                    ),
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="side wall",
+                        area=2.5 * 2.4,
+                    ),
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="back wall",
+                        area=2.5 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=double_glazing.id, area=1.2 * 1.2)
+                        ],
+                    ),
+                ],
             ),
             Room(
-                name="hallway",
+                name="hallway downstairs",
                 volume=4.43 * 1.74 * 2.4,
                 air_changes_per_hour=1.0,
                 surfaces=[],
+            ),
+            Room(
+                name="landing",
+                volume=2.05 * 1.94 * 2.4,
+                air_changes_per_hour=1.0,
+                surfaces=[
+                    Surface(
+                        material_id=ceiling_200.id,
+                        name="ceiling",
+                        area=2.05 * 1.94,
+                    ),
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="side wall",
+                        area=2.05 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=double_glazing.id, area=1.2 * 1.2)
+                        ],
+                    ),
+                ],
             ),
             Room(
                 name="downstairs wc", volume=2.4, air_changes_per_hour=1.5, surfaces=[]
@@ -92,7 +131,21 @@ def initialise_data():
                 name="bedroom front large",
                 volume=4.03 * 3.61 * 2.4,
                 air_changes_per_hour=1.0,
-                surfaces=[],
+                surfaces=[
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="front wall",
+                        area=3.61 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=double_glazing.id, area=3.5 * 1.2)
+                        ],
+                    ),
+                    Surface(
+                        material_id=ceiling_200.id,
+                        name="ceiling",
+                        area=4.03 * 3.61,
+                    ),
+                ],
             ),
             Room(
                 name="bedroom front small",

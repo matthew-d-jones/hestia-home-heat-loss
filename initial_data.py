@@ -61,16 +61,65 @@ def initialise_data():
         ]
 
         st.session_state.rooms = [
-            Room(name="kitchen", volume=10.0, air_changes_per_hour=1.5),
-            Room(name="living room", volume=10.0, air_changes_per_hour=1.0),
-            Room(name="bathroom", volume=10.0, air_changes_per_hour=1.5),
-            Room(name="hallway", volume=10.0, air_changes_per_hour=1.0),
-            Room(name="downstairs wc", volume=3.0, air_changes_per_hour=1.5),
-            Room(name="bedroom front large", volume=10.0, air_changes_per_hour=1.0),
-            Room(name="bedroom front small", volume=10.0, air_changes_per_hour=1.0),
+            Room(
+                name="kitchen",
+                volume=5.44 * 5.65 * 2.4,
+                air_changes_per_hour=1.5,
+                surfaces=[],
+            ),
+            Room(
+                name="living room",
+                volume=4.03 * 3.61 * 2.4,
+                air_changes_per_hour=1.0,
+                surfaces=[],
+            ),
+            Room(
+                name="bathroom",
+                volume=2.5 * 2.5 * 2.4,
+                air_changes_per_hour=1.5,
+                surfaces=[],
+            ),
+            Room(
+                name="hallway",
+                volume=4.43 * 1.74 * 2.4,
+                air_changes_per_hour=1.0,
+                surfaces=[],
+            ),
+            Room(
+                name="downstairs wc", volume=2.4, air_changes_per_hour=1.5, surfaces=[]
+            ),
+            Room(
+                name="bedroom front large",
+                volume=4.03 * 3.61 * 2.4,
+                air_changes_per_hour=1.0,
+                surfaces=[],
+            ),
+            Room(
+                name="bedroom front small",
+                volume=2.28 * 1.94 * 2.4,
+                air_changes_per_hour=1.0,
+                surfaces=[
+                    Surface(
+                        material_id=solid_wall.id, name="side wall", area=2.28 * 2.4
+                    ),
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="front wall",
+                        area=1.94 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=double_glazing.id, area=1.2 * 1.2)
+                        ],
+                    ),
+                    Surface(
+                        material_id=ceiling_200.id,
+                        name="ceiling",
+                        area=2.28 * 1.94,
+                    ),
+                ],
+            ),
             Room(
                 name="bedroom back",
-                volume=10.0,
+                volume=3.15 * 3.12 * 2.4,
                 air_changes_per_hour=1.0,
                 surfaces=[
                     Surface(
@@ -83,7 +132,7 @@ def initialise_data():
                     ),
                     Surface(
                         material_id=ceiling_200.id,
-                        name="back room ceiling",
+                        name="ceiling",
                         area=3.15 * 3.12,
                     ),
                 ],

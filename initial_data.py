@@ -17,6 +17,14 @@ def initialise_data():
         double_glazing = Material(
             name="PVC Double Glazed", type=MaterialType.WINDOW, u_value=1.8
         )
+        suspended_floor = Material(
+            name="Uninsulated Suspended Floor",
+            type=MaterialType.SUSPENDED_FLOOR,
+            u_value=1.0,
+        )
+        solid_wood_door = Material(
+            name="Solid Timber Door", type=MaterialType.DOOR, u_value=3.0
+        )
         st.session_state.materials = [
             solid_wall,
             Material(name="Insulated Cavity", type=MaterialType.WALL, u_value=0.2),
@@ -37,15 +45,12 @@ def initialise_data():
             ),
             double_glazing,
             Material(name="PVC Triple Glazed", type=MaterialType.WINDOW, u_value=1.0),
-            Material(name="Solid Timber Door", type=MaterialType.DOOR, u_value=3.0),
+            solid_wood_door,
             Material(name="Composite Door", type=MaterialType.DOOR, u_value=1.5),
-            Material(
-                name="Uninsulated Suspended Floor",
-                type=MaterialType.SUSPENDED_FLOOR,
-                u_value=1.0,
-            ),
+            Material(name="uPVC Door", type=MaterialType.DOOR, u_value=1.8),
+            suspended_floor,
             # update u value, assume air temp on lower surface
-            Material(name="Solid Floor", type=MaterialType.SOLID_FLOOR, u_value=1.0),
+            Material(name="Solid Floor", type=MaterialType.SOLID_FLOOR, u_value=1.1),
             # update u value, assume ground temp on lower surface (~10 degrees)
             Material(
                 name="Ceiling (100mm rockwool insulation)",
@@ -62,16 +67,36 @@ def initialise_data():
 
         st.session_state.rooms = [
             Room(
-                name="kitchen",
-                volume=5.44 * 5.65 * 2.4,
+                name="kitchen original",
+                volume=3.0 * 5.65 * 2.4,
                 air_changes_per_hour=1.5,
                 surfaces=[],
+            ),
+            Room(
+                name="kitchen extension",
+                volume=2.44 * 5.0 * 2.4,
+                air_changes_per_hour=1.5,
+                surfaces=[],  # assume solid concrete floor, don't forget ceiling and velux windows
             ),
             Room(
                 name="living room",
                 volume=4.03 * 3.61 * 2.4,
                 air_changes_per_hour=1.0,
-                surfaces=[],
+                surfaces=[
+                    Surface(
+                        material_id=suspended_floor.id,
+                        name="floor",
+                        area=4.03 * 3.61,
+                    ),
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="front wall",
+                        area=3.61 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=double_glazing.id, area=3.0 * 1.2)
+                        ],
+                    ),
+                ],
             ),
             Room(
                 name="bathroom",
@@ -102,7 +127,29 @@ def initialise_data():
                 name="hallway downstairs",
                 volume=4.43 * 1.74 * 2.4,
                 air_changes_per_hour=1.0,
-                surfaces=[],
+                surfaces=[
+                    Surface(
+                        material_id=suspended_floor.id,
+                        name="floor",
+                        area=4.43 * 1.74,
+                    ),
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="side wall",
+                        area=4.43 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=double_glazing.id, area=1.0 * 1.2),
+                        ],
+                    ),
+                    Surface(  # we ignore porch for now
+                        material_id=solid_wall.id,
+                        name="front wall",
+                        area=1.74 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=solid_wood_door.id, area=1.2 * 2.2)
+                        ],
+                    ),
+                ],
             ),
             Room(
                 name="landing",
@@ -119,13 +166,30 @@ def initialise_data():
                         name="side wall",
                         area=2.05 * 2.4,
                         doors_and_windows=[
-                            DoorOrWindow(material_id=double_glazing.id, area=1.2 * 1.2)
+                            DoorOrWindow(material_id=double_glazing.id, area=1.0 * 1.2)
                         ],
                     ),
                 ],
             ),
             Room(
-                name="downstairs wc", volume=2.4, air_changes_per_hour=1.5, surfaces=[]
+                name="downstairs wc",
+                volume=1.0 * 1.0 * 2.4,
+                air_changes_per_hour=1.5,
+                surfaces=[
+                    Surface(
+                        material_id=suspended_floor.id,
+                        name="floor",
+                        area=1.0 * 1.0,
+                    ),
+                    Surface(
+                        material_id=solid_wall.id,
+                        name="side wall",
+                        area=1.0 * 2.4,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=double_glazing.id, area=0.4 * 1.2)
+                        ],
+                    ),
+                ],
             ),
             Room(
                 name="bedroom front large",

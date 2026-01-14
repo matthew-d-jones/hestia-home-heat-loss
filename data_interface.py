@@ -55,7 +55,7 @@ def data_ui():
             )
         with col4:
             min_night_temperature = st.number_input(
-                label="Minimum day temperature (degrees C)", value=15
+                label="Minimum night temperature (degrees C)", value=15
             )
 
         def calculate_heat_loss(row: pd.Series):

@@ -15,6 +15,11 @@ def materials_ui():
         ]
 
     with st.expander("Materials", expanded=False):
+        st.info(
+            "Add or update materials here, which can later be assigned to walls, "
+            "ceilings, floors, doors and windows in the 'Rooms' configuration."
+        )
+
         col1, col2, col3, col4 = st.columns(4)
         with col1:
             st.text("Name")

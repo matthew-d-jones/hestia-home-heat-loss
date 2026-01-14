@@ -6,6 +6,7 @@ from data_interface import data_ui
 from materials_interface import materials_ui
 from rooms_interface import rooms_ui
 from initial_data import initialise_data
+from materials_swapper import material_swapper_ui
 
 from save_and_load import save_session_state, load_session_state
 
@@ -15,6 +16,12 @@ def main_ui():
     st.title("Heat Loss Calculations")
 
     with st.expander("Main Parameters", expanded=False):
+        st.info(
+            "Set the design temperatures here. These are used to arrive at a "
+            "maximum heat loss figure which is useful for determining the "
+            "appropriate size of boiler or heat pump for the configured building."
+        )
+
         design_outdoor_temperature = st.number_input(
             label="Design Outdoor Temperature (degrees C)", value=-3.0
         )
@@ -27,6 +34,7 @@ def main_ui():
 
     initialise_data()
     materials_ui()
+    material_swapper_ui()
     rooms_ui()
     data_ui()
 

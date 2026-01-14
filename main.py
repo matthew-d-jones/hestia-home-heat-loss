@@ -37,32 +37,44 @@ def main_ui():
         with col2:
             st.button("Load", on_click=load_session_state)
 
-        heat_loss, heat_loss_by_room, air_change_heat_loss, conduction_heat_loss = _calculate_heat_loss(
-            design_outdoor_temperature,
-            design_indoor_temperature,
-            design_ground_temperature,
+        heat_loss, heat_loss_by_room, air_change_heat_loss, conduction_heat_loss = (
+            _calculate_heat_loss(
+                design_outdoor_temperature,
+                design_indoor_temperature,
+                design_ground_temperature,
+            )
         )
         st.markdown(f"Total heat loss: {heat_loss:.2f} W")
-        fig = go.Figure(
-            data=[
-                go.Pie(
-                    labels=[room.name for room in st.session_state.rooms],
-                    values=heat_loss_by_room,
-                )
-            ]
+        _display_pie_charts(
+            air_change_heat_loss, conduction_heat_loss, heat_loss_by_room
         )
-        st.text("Heat loss by room:")
-        st.plotly_chart(fig, theme="streamlit", width="stretch")
-        st.text("Heat loss by type:")
-        fig2 = go.Figure(
-            data=[
-                go.Pie(
-                    labels=["Ventilation Heat Loss", "Conduction Heat Loss"],
-                    values=[air_change_heat_loss, conduction_heat_loss],
-                )
-            ]
-        )
-        st.plotly_chart(fig2, theme="streamlit", width="stretch")
+
+
+def _display_pie_charts(
+    air_change_heat_loss: float,
+    conduction_heat_loss: float,
+    heat_loss_by_room: list[float],
+) -> None:
+    fig = go.Figure(
+        data=[
+            go.Pie(
+                labels=[room.name for room in st.session_state.rooms],
+                values=heat_loss_by_room,
+            )
+        ]
+    )
+    st.text("Heat loss by room:")
+    st.plotly_chart(fig, theme="streamlit", width="stretch")
+    st.text("Heat loss by type:")
+    fig2 = go.Figure(
+        data=[
+            go.Pie(
+                labels=["Ventilation Heat Loss", "Conduction Heat Loss"],
+                values=[air_change_heat_loss, conduction_heat_loss],
+            )
+        ]
+    )
+    st.plotly_chart(fig2, theme="streamlit", width="stretch")
 
 
 main_ui()

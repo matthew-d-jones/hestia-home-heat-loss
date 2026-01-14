@@ -58,9 +58,14 @@ def _calculate_heat_loss(
         conduction_heat_loss_by_room.append(heat_loss_by_conduction)
     conduction_heat_loss = sum(conduction_heat_loss_by_room)
 
-    return air_change_heat_loss + conduction_heat_loss, [
-        vent_heat_loss + conduct_heat_loss
-        for vent_heat_loss, conduct_heat_loss in zip(
-            air_change_heat_loss_by_room, conduction_heat_loss_by_room
-        )
-    ], air_change_heat_loss, conduction_heat_loss
+    return (
+        air_change_heat_loss + conduction_heat_loss,
+        [
+            vent_heat_loss + conduct_heat_loss
+            for vent_heat_loss, conduct_heat_loss in zip(
+                air_change_heat_loss_by_room, conduction_heat_loss_by_room
+            )
+        ],
+        air_change_heat_loss,
+        conduction_heat_loss,
+    )

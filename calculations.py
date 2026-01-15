@@ -21,7 +21,7 @@ def _calculate_heat_loss_for_door_or_window(
     return delta_t_air * material.u_value * door_or_window.area  # Watts
 
 
-def _calculate_heat_loss(
+def calculate_heat_loss(
     design_outdoor_temperature: float,
     design_indoor_temperature: float,
     design_ground_temperature: float,

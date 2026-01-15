@@ -1,7 +1,7 @@
 import streamlit as st
 import plotly.graph_objects as go
 
-from calculations import _calculate_heat_loss
+from calculations import calculate_heat_loss
 from data_interface import data_ui
 from materials_interface import materials_ui
 from rooms_interface import rooms_ui
@@ -46,7 +46,7 @@ def main_ui():
             st.button("Load", on_click=load_session_state)
 
         heat_loss, heat_loss_by_room, air_change_heat_loss, conduction_heat_loss = (
-            _calculate_heat_loss(
+            calculate_heat_loss(
                 design_outdoor_temperature,
                 design_indoor_temperature,
                 design_ground_temperature,

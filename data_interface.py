@@ -5,9 +5,15 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from calculations import calculate_heat_loss
+
 TIMESTAMP_COLUMN = "timestamp"
 TEMPERATURE_COLUMN = "temperature"
 HEAT_LOSS_COLUMN = "Heat Loss (kWh)"
+DESIGN_GROUND_TEMPERATURE = (
+    10.0  # degrees C TODO change this to use value from interface
+)
+WATTS_TO_KILOWATTS = 0.001
 
 
 @st.cache_data
@@ -44,10 +50,10 @@ def data_ui():
         )
         col1, col2, col3, col4 = st.columns(4)
         with col1:
-            cost_per_kwh = st.number_input(label="Cost per kWh (p)", value=45.0)
+            cost_per_kwh = st.number_input(label="Cost per kWh (p)", value=5.79)
         with col2:
             heating_system_efficiency = st.number_input(
-                label="Heating system efficiency (%)", value=90
+                label="Heating system efficiency (SCOP)", value=0.9
             )
         with col3:
             min_day_temperature = st.number_input(
@@ -58,19 +64,29 @@ def data_ui():
                 label="Minimum night temperature (degrees C)", value=15
             )
 
-        def calculate_heat_loss(row: pd.Series):
+        def _calculate_heat_loss(row: pd.Series) -> float:
             timestamp = row.name.to_pydatetime().time()
             target_temperature = (
                 min_day_temperature
                 if time(6, 0) < timestamp < time(22, 0)
                 else min_night_temperature
             )
-            delta_t = target_temperature - int(row.iloc[0])
-            return 0 if delta_t <= 0.0 else 1.0
+            delta_t = target_temperature - float(row.iloc[0])
+            if delta_t <= 0.0:
+                return 0
+            total_heat_loss, _, _, _ = calculate_heat_loss(
+                float(row.iloc[0]), float(target_temperature), DESIGN_GROUND_TEMPERATURE
+            )
+            return total_heat_loss
 
         time_filtered_temperature_data[HEAT_LOSS_COLUMN] = (
-            time_filtered_temperature_data.apply(calculate_heat_loss, axis=1)
+            time_filtered_temperature_data.apply(_calculate_heat_loss, axis=1)
         )
+        required_total_kwh = (
+            time_filtered_temperature_data[HEAT_LOSS_COLUMN].sum() * WATTS_TO_KILOWATTS
+        ) / heating_system_efficiency
+        total_cost = required_total_kwh * cost_per_kwh
+        st.text(f"Total Cost for period = £{total_cost / 100:.2f}")
 
 
 @st.cache_data

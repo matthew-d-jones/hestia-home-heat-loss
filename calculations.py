@@ -38,10 +38,10 @@ def calculate_heat_loss(
     for room in st.session_state.rooms:
         heat_loss_by_conduction = 0
         for surface in room.surfaces:
-            if surface.air_or_ground_contact == AirOrGround.AIR:
-                delta_t = delta_t_air
-            else:
+            if surface.is_in_contact_with_ground:
                 delta_t = delta_t_ground
+            else:
+                delta_t = delta_t_air
             door_and_window_area = sum(
                 [door_or_window.area for door_or_window in surface.doors_and_windows]
             )

@@ -11,6 +11,15 @@ from materials_swapper import material_swapper_ui
 from save_and_load import save_session_state, load_session_state
 
 
+def _feature_todo_list():
+    with st.expander("Development TODO list", expanded=False):
+        st.markdown(
+            "- Move 'Data' pane into separate page?\n"
+            "- More highly configurable energy tariff controls, energy cost between certain times (day/night rate)\n"
+            ""
+        )
+
+
 def main_ui():
     st.set_page_config(layout="wide")
     st.title("Heat Loss Calculations")
@@ -37,6 +46,7 @@ def main_ui():
     material_swapper_ui()
     rooms_ui()
     data_ui()
+    _feature_todo_list()
 
     with st.sidebar:
         col1, col2 = st.columns(2)

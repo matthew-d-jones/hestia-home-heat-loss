@@ -115,7 +115,7 @@ def room_ui(index: int):
 
     def _add_surface():
         st.session_state.rooms[index].surfaces.append(
-            Surface(material=st.session_state.materials[0])
+            Surface(material_id=st.session_state.materials[0].id)
         )
 
     with st.expander("External Surfaces", expanded=True):
@@ -126,6 +126,9 @@ def room_ui(index: int):
             ]
             if surface_names:
                 tabs = st.tabs(surface_names)
+                for surface_index, surface_tab in enumerate(tabs):
+                    with surface_tab:
+                        surface_ui(index, surface_index)
 
         with new_surface_col:
             st.button(
@@ -136,3 +139,41 @@ def room_ui(index: int):
 
         # doors
         # windows
+
+
+def _delete_surface(room_index: int, surface_id: UUID):
+    st.session_state.rooms[room_index].surfaces = [
+        _surface
+        for _surface in st.session_state.rooms[room_index].surfaces
+        if not _surface.id == surface_id
+    ]
+
+
+def surface_ui(room_index: int, surface_index: int):
+    current_surface = st.session_state.rooms[room_index].surfaces[surface_index]
+    st.session_state.rooms[room_index].surfaces[surface_index].name = st.text_input(
+        label="Edit room name",
+        key=f"{current_surface.id}_name_edit",
+        value=current_surface.name,
+    )
+    st.button(
+        key=f"delete_{current_surface.id}",
+        label="Delete Surface",
+        type="primary",
+        on_click=_delete_surface,
+        args=(
+            room_index,
+            current_surface.id,
+        ),
+    )
+
+    st.session_state.rooms[room_index].surfaces[surface_index].area = st.number_input(
+        label="Surface area in m^2",
+        key=f"{current_surface.id}_volume_edit",
+        value=current_surface.area,
+    )
+
+    st.session_state.rooms[room_index].surfaces[surface_index].is_in_contact_with_ground = st.checkbox(
+        label="Tick if the external surface of this boundary is in contact with the ground rather than air",
+        key=f"{current_surface.id}_ground_contact",
+    )

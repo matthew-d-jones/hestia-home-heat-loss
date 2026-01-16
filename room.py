@@ -17,13 +17,14 @@ class DoorOrWindow:
 
 
 @dataclass
-class Surface:
+class Surface:  # TODO "External component"?
     material_id: UUID
     name: str = "New wall, floor or ceiling surface"
     area: float = 0  # m^2
     doors_and_windows: list[DoorOrWindow] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)
     air_or_ground_contact: AirOrGround = AirOrGround.AIR
+    is_in_contact_with_ground: bool = False  # If False, assume in contact with air
 
 
 @dataclass

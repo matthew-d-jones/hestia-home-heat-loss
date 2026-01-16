@@ -120,7 +120,7 @@ def initialise_data():
                         material_id=solid_floor.id,
                         name="floor",
                         area=2.44 * 5.0,
-                        air_or_ground_contact=AirOrGround.GROUND,
+                        is_in_contact_with_ground=True,
                     ),
                     Surface(
                         material_id=cavity_wall.id,

@@ -17,9 +17,9 @@ class DoorOrWindow:
 
 
 @dataclass
-class Surface:  # TODO "External component"?
+class WallFloorOrCeiling:  # TODO "External component"?
     material_id: UUID
-    name: str = "New wall, floor or ceiling surface"
+    name: str = "New wall, floor or ceiling"
     area: float = 0  # m^2
     doors_and_windows: list[DoorOrWindow] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)
@@ -30,7 +30,7 @@ class Surface:  # TODO "External component"?
 @dataclass
 class Room:
     name: str = "New Room"
-    surfaces: list[Surface] = field(default_factory=list)
+    walls_floors_and_ceilings: list[WallFloorOrCeiling] = field(default_factory=list)
     volume: float = 0.0  # m^3
     air_changes_per_hour: float = 0.0
     id: UUID = field(default_factory=uuid4)

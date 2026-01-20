@@ -1,6 +1,6 @@
 import streamlit as st
 
-from room import Room, Surface
+from room import Room, WallFloorOrCeiling
 from uuid import UUID
 import pandas as pd
 
@@ -113,16 +113,17 @@ def room_ui(index: int):
         st.text("Recommended Air Change Rates:")
         st.table(recommended_acph_values)
 
-    def _add_surface():
-        st.session_state.rooms[index].surfaces.append(
-            Surface(material_id=st.session_state.materials[0].id)
+    def _add_wall_floor_or_ceiling():
+        st.session_state.rooms[index].walls_floors_and_ceilings.append(
+            WallFloorOrCeiling(material_id=st.session_state.materials[0].id)
         )
 
-    with st.expander("External Surfaces", expanded=True):
-        tabs_col, new_surface_col = st.columns((6, 1))
+    with st.expander("Walls, Floors and Ceilings", expanded=True):
+        tabs_col, new_wall_col = st.columns((6, 1))
         with tabs_col:
             surface_names = [
-                surface.name for surface in st.session_state.rooms[index].surfaces
+                surface.name
+                for surface in st.session_state.rooms[index].walls_floors_and_ceilings
             ]
             if surface_names:
                 tabs = st.tabs(surface_names)
@@ -130,11 +131,11 @@ def room_ui(index: int):
                     with surface_tab:
                         surface_ui(index, surface_index)
 
-        with new_surface_col:
+        with new_wall_col:
             st.button(
-                key=f"{current_room.id}_add_surface",
-                label="Add surface",
-                on_click=_add_surface,
+                key=f"{current_room.id}_add_wall_floor_or_ceiling",
+                label="Add wall, floor or ceiling",
+                on_click=_add_wall_floor_or_ceiling,
             )
 
         # doors
@@ -142,23 +143,27 @@ def room_ui(index: int):
 
 
 def _delete_surface(room_index: int, surface_id: UUID):
-    st.session_state.rooms[room_index].surfaces = [
+    st.session_state.rooms[room_index].walls_floors_and_ceilings = [
         _surface
-        for _surface in st.session_state.rooms[room_index].surfaces
+        for _surface in st.session_state.rooms[room_index].walls_floors_and_ceilings
         if not _surface.id == surface_id
     ]
 
 
 def surface_ui(room_index: int, surface_index: int):
-    current_surface = st.session_state.rooms[room_index].surfaces[surface_index]
-    st.session_state.rooms[room_index].surfaces[surface_index].name = st.text_input(
-        label="Edit room name",
+    current_surface = st.session_state.rooms[room_index].walls_floors_and_ceilings[
+        surface_index
+    ]
+    st.session_state.rooms[room_index].walls_floors_and_ceilings[
+        surface_index
+    ].name = st.text_input(
+        label="Edit wall, floor or ceiling name",
         key=f"{current_surface.id}_name_edit",
         value=current_surface.name,
     )
     st.button(
         key=f"delete_{current_surface.id}",
-        label="Delete Surface",
+        label="Delete Wall, Floor or Ceiling",
         type="primary",
         on_click=_delete_surface,
         args=(
@@ -167,13 +172,17 @@ def surface_ui(room_index: int, surface_index: int):
         ),
     )
 
-    st.session_state.rooms[room_index].surfaces[surface_index].area = st.number_input(
+    st.session_state.rooms[room_index].walls_floors_and_ceilings[
+        surface_index
+    ].area = st.number_input(
         label="Surface area in m^2",
         key=f"{current_surface.id}_volume_edit",
         value=current_surface.area,
     )
 
-    st.session_state.rooms[room_index].surfaces[surface_index].is_in_contact_with_ground = st.checkbox(
-        label="Tick if the external surface of this boundary is in contact with the ground rather than air",
+    st.session_state.rooms[room_index].walls_floors_and_ceilings[
+        surface_index
+    ].is_in_contact_with_ground = st.checkbox(
+        label="Tick if the external surface of this wall, floor or ceiling is in contact with the ground rather than air",
         key=f"{current_surface.id}_ground_contact",
     )

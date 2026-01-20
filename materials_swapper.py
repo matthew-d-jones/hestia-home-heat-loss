@@ -12,7 +12,7 @@ def _swap_material(old_material_name: str, new_material_name: str):
     old_material = _get_material_by_name(old_material_name)
     new_material = _get_material_by_name(new_material_name)
     for room in st.session_state.rooms:
-        for surface in room.surfaces:
+        for surface in room.walls_floors_and_ceilings:
             if surface.material_id == old_material.id:
                 surface.material_id = new_material.id
             for door_or_window in surface.doors_and_windows:

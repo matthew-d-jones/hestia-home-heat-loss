@@ -37,21 +37,24 @@ def calculate_heat_loss(
     conduction_heat_loss_by_room = []
     for room in st.session_state.rooms:
         heat_loss_by_conduction = 0
-        for surface in room.surfaces:
-            if surface.is_in_contact_with_ground:
+        for wall_floor_or_ceiling in room.walls_floors_and_ceilings:
+            if wall_floor_or_ceiling.is_in_contact_with_ground:
                 delta_t = delta_t_ground
             else:
                 delta_t = delta_t_air
             door_and_window_area = sum(
-                [door_or_window.area for door_or_window in surface.doors_and_windows]
+                [
+                    door_or_window.area
+                    for door_or_window in wall_floor_or_ceiling.doors_and_windows
+                ]
             )
-            area = surface.area - door_and_window_area
-            material = _get_material(surface.material_id)
+            area = wall_floor_or_ceiling.area - door_and_window_area
+            material = _get_material(wall_floor_or_ceiling.material_id)
             heat_loss = delta_t * material.u_value * area  # Watts
             heat_loss_from_doors_and_windows = sum(
                 [
                     _calculate_heat_loss_for_door_or_window(door_or_window, delta_t)
-                    for door_or_window in surface.doors_and_windows
+                    for door_or_window in wall_floor_or_ceiling.doors_and_windows
                 ]
             )
             heat_loss_by_conduction += heat_loss + heat_loss_from_doors_and_windows

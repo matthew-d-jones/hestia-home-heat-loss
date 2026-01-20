@@ -1,5 +1,5 @@
 import streamlit as st
-from room import Room, Surface, DoorOrWindow, AirOrGround
+from room import Room, WallFloorOrCeiling, DoorOrWindow, AirOrGround
 from materials import Material, MaterialType
 
 
@@ -85,13 +85,13 @@ def initialise_data():
                 name="kitchen original",
                 volume=3.0 * 5.65 * 2.4,
                 air_changes_per_hour=1.5,
-                surfaces=[
-                    Surface(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
                         material_id=suspended_floor.id,
                         name="floor",
                         area=3.0 * 5.65,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="side wall",
                         area=2.5 * 2.4,
@@ -99,12 +99,12 @@ def initialise_data():
                             DoorOrWindow(material_id=pvc_door.id, area=1.2 * 2.2)
                         ],
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="back wall left",
                         area=0.5 * 2.4,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="back wall right",
                         area=0.5 * 2.4,
@@ -115,24 +115,24 @@ def initialise_data():
                 name="kitchen extension",
                 volume=2.44 * 5.0 * 2.4,
                 air_changes_per_hour=1.5,
-                surfaces=[
-                    Surface(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
                         material_id=solid_floor.id,
                         name="floor",
                         area=2.44 * 5.0,
                         is_in_contact_with_ground=True,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=cavity_wall.id,
                         name="side wall left",
                         area=2.44 * 2.4,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=cavity_wall.id,
                         name="side wall right",
                         area=2.44 * 2.4,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=cavity_wall.id,
                         name="back wall",
                         area=5.0 * 2.4,
@@ -142,7 +142,7 @@ def initialise_data():
                             )
                         ],
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_insulated_ceiling.id,
                         name="ceiling",
                         area=2.44 * 6.0,
@@ -157,13 +157,13 @@ def initialise_data():
                 name="living room",
                 volume=4.03 * 3.61 * 2.4,
                 air_changes_per_hour=1.0,
-                surfaces=[
-                    Surface(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
                         material_id=suspended_floor.id,
                         name="floor",
                         area=4.03 * 3.61,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="front wall",
                         area=3.61 * 2.4,
@@ -177,18 +177,18 @@ def initialise_data():
                 name="bathroom",
                 volume=2.5 * 2.5 * 2.4,
                 air_changes_per_hour=1.5,
-                surfaces=[
-                    Surface(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
                         material_id=ceiling_200.id,
                         name="ceiling",
                         area=2.5 * 2.5,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="side wall",
                         area=2.5 * 2.4,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="back wall",
                         area=2.5 * 2.4,
@@ -202,13 +202,13 @@ def initialise_data():
                 name="hallway downstairs",
                 volume=4.43 * 1.74 * 2.4,
                 air_changes_per_hour=1.0,
-                surfaces=[
-                    Surface(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
                         material_id=suspended_floor.id,
                         name="floor",
                         area=4.43 * 1.74,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="side wall",
                         area=4.43 * 2.4,
@@ -216,7 +216,7 @@ def initialise_data():
                             DoorOrWindow(material_id=double_glazing.id, area=1.0 * 1.2),
                         ],
                     ),
-                    Surface(  # we ignore porch for now
+                    WallFloorOrCeiling(  # we ignore porch for now
                         material_id=solid_wall.id,
                         name="front wall",
                         area=1.74 * 2.4,
@@ -230,13 +230,13 @@ def initialise_data():
                 name="landing",
                 volume=2.05 * 1.94 * 2.4,
                 air_changes_per_hour=1.0,
-                surfaces=[
-                    Surface(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
                         material_id=ceiling_200.id,
                         name="ceiling",
                         area=2.05 * 1.94,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="side wall",
                         area=2.05 * 2.4,
@@ -250,13 +250,13 @@ def initialise_data():
                 name="downstairs wc",
                 volume=1.0 * 1.0 * 2.4,
                 air_changes_per_hour=1.5,
-                surfaces=[
-                    Surface(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
                         material_id=suspended_floor.id,
                         name="floor",
                         area=1.0 * 1.0,
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="side wall",
                         area=1.0 * 2.4,
@@ -270,8 +270,8 @@ def initialise_data():
                 name="bedroom front large",
                 volume=4.03 * 3.61 * 2.4,
                 air_changes_per_hour=1.0,
-                surfaces=[
-                    Surface(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="front wall",
                         area=3.61 * 2.4,
@@ -279,7 +279,7 @@ def initialise_data():
                             DoorOrWindow(material_id=double_glazing.id, area=3.5 * 1.2)
                         ],
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=ceiling_200.id,
                         name="ceiling",
                         area=4.03 * 3.61,
@@ -290,11 +290,11 @@ def initialise_data():
                 name="bedroom front small",
                 volume=2.28 * 1.94 * 2.4,
                 air_changes_per_hour=1.0,
-                surfaces=[
-                    Surface(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id, name="side wall", area=2.28 * 2.4
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="front wall",
                         area=1.94 * 2.4,
@@ -302,7 +302,7 @@ def initialise_data():
                             DoorOrWindow(material_id=double_glazing.id, area=1.2 * 1.2)
                         ],
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=ceiling_200.id,
                         name="ceiling",
                         area=2.28 * 1.94,
@@ -313,8 +313,8 @@ def initialise_data():
                 name="bedroom back",
                 volume=3.15 * 3.12 * 2.4,
                 air_changes_per_hour=1.0,
-                surfaces=[
-                    Surface(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
                         material_id=solid_wall.id,
                         name="back wall",
                         area=3.15 * 2.4,
@@ -322,7 +322,7 @@ def initialise_data():
                             DoorOrWindow(material_id=double_glazing.id, area=2 * 1.2)
                         ],
                     ),
-                    Surface(
+                    WallFloorOrCeiling(
                         material_id=ceiling_200.id,
                         name="ceiling",
                         area=3.15 * 3.12,

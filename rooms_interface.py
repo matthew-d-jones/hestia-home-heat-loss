@@ -3,6 +3,8 @@ import streamlit as st
 from room import Room, WallFloorOrCeiling
 from uuid import UUID
 import pandas as pd
+from materials_swapper import get_material_by_name
+from materials import Material
 
 
 def rooms_ui():
@@ -186,3 +188,72 @@ def surface_ui(room_index: int, surface_index: int):
         label="Tick if the external surface of this wall, floor or ceiling is in contact with the ground rather than air",
         key=f"{current_surface.id}_ground_contact",
     )
+
+    select_material_ui(current_surface, room_index, surface_index)
+
+    doors_and_windows_ui(room_index, surface_index)
+
+
+def doors_and_windows_ui(room_index, surface_index):
+    def _delete_door_or_window(door_or_window_id: UUID):
+        pass
+
+    with st.expander("Doors and Windows", expanded=True):
+        area_col, material_col, delete_col = st.columns(3)
+        with area_col:
+            st.text("Area (m^3)")
+        with material_col:
+            st.text("Material")
+        with delete_col:
+            st.text("|")
+        for door_or_window in (
+            st.session_state.rooms[room_index]
+            .walls_floors_and_ceilings[surface_index]
+            .doors_and_windows
+        ):
+            with area_col:
+                st.number_input(
+                    label_visibility="collapsed",
+                    label="Area",
+                    key=f"{door_or_window.id}_area_edit",
+                    value=door_or_window.area,
+                    format="%0.2f",
+                    step=0.01,
+                )
+            with material_col:
+                st.text("SELECT MATERIAL")
+            with delete_col:
+                st.button(
+                    key=f"delete_{door_or_window.id}",
+                    label="Delete",
+                    type="primary",
+                    on_click=_delete_door_or_window,
+                    args=(door_or_window.id,),
+                )
+
+
+def select_material_ui(
+    current_surface: WallFloorOrCeiling, room_index: int, surface_index: int
+):
+    def _get_material_by_id(_id: UUID) -> Material:
+        return next(
+            material for material in st.session_state.materials if material.id == _id
+        )
+
+    selected_material_index = st.session_state.materials.index(
+        _get_material_by_id(
+            st.session_state.rooms[room_index]
+            .walls_floors_and_ceilings[surface_index]
+            .material_id
+        )
+    )
+    material_names = [material.name for material in st.session_state.materials]
+    selected_material_name = st.selectbox(
+        label="Select material",
+        key=f"{current_surface.id}_material_select",
+        options=material_names,
+        index=selected_material_index,
+    )
+    st.session_state.rooms[room_index].walls_floors_and_ceilings[
+        surface_index
+    ].material_id = get_material_by_name(selected_material_name).id

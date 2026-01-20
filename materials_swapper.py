@@ -2,15 +2,15 @@ import streamlit as st
 from materials import Material
 
 
-def _get_material_by_name(name: str) -> Material:
+def get_material_by_name(name: str) -> Material:
     return next(
         material for material in st.session_state.materials if material.name == name
     )
 
 
 def _swap_material(old_material_name: str, new_material_name: str):
-    old_material = _get_material_by_name(old_material_name)
-    new_material = _get_material_by_name(new_material_name)
+    old_material = get_material_by_name(old_material_name)
+    new_material = get_material_by_name(new_material_name)
     for room in st.session_state.rooms:
         for surface in room.walls_floors_and_ceilings:
             if surface.material_id == old_material.id:

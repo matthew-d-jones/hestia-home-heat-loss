@@ -13,18 +13,18 @@ prepare_environment:
 
 type_check:
   stage: test
-  needs: prepare_environment
+  needs: [prepare_environment]
   script:
     - uv run ty check
 
 linting_check:
   stage: test
-  needs: prepare_environment
+  needs: [prepare_environment]
   script:
     - uv run ruff check .
 
 formatting_check:
   stage: test
-  needs: prepare_environment
+  needs: [prepare_environment]
   script:
     - uv run ruff format --check

@@ -65,7 +65,7 @@ def data_ui():
             )
 
         def _calculate_heat_loss(row: pd.Series) -> float:
-            timestamp = row.name.to_pydatetime().time()
+            timestamp = row.name.to_pydatetime().time()  # type: ignore
             target_temperature = (
                 min_day_temperature
                 if time(6, 0) < timestamp < time(22, 0)

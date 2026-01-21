@@ -7,8 +7,8 @@ from materials_swapper import get_material_by_name
 from materials import Material
 
 
-def rooms_ui():
-    def _add_room():
+def rooms_ui() -> None:
+    def _add_room() -> None:
         st.session_state.rooms.append(Room())
 
     with st.expander("Rooms", expanded=False):
@@ -24,13 +24,13 @@ def rooms_ui():
                 room_ui(room_index)
 
 
-def _delete_room(room_id: UUID):
+def _delete_room(room_id: UUID) -> None:
     st.session_state.rooms = [
         _room for _room in st.session_state.rooms if not _room.id == room_id
     ]
 
 
-def room_ui(index: int):
+def room_ui(index: int) -> None:
     current_room = st.session_state.rooms[index]
     col1, col2 = st.columns(2)
     with col1:
@@ -115,7 +115,7 @@ def room_ui(index: int):
         st.text("Recommended Air Change Rates:")
         st.table(recommended_acph_values)
 
-    def _add_wall_floor_or_ceiling():
+    def _add_wall_floor_or_ceiling() -> None:
         st.session_state.rooms[index].walls_floors_and_ceilings.append(
             WallFloorOrCeiling(material_id=st.session_state.materials[0].id)
         )
@@ -144,7 +144,7 @@ def room_ui(index: int):
         # windows
 
 
-def _delete_surface(room_index: int, surface_id: UUID):
+def _delete_surface(room_index: int, surface_id: UUID) -> None:
     st.session_state.rooms[room_index].walls_floors_and_ceilings = [
         _surface
         for _surface in st.session_state.rooms[room_index].walls_floors_and_ceilings
@@ -152,7 +152,7 @@ def _delete_surface(room_index: int, surface_id: UUID):
     ]
 
 
-def surface_ui(room_index: int, surface_index: int):
+def surface_ui(room_index: int, surface_index: int) -> None:
     current_surface = st.session_state.rooms[room_index].walls_floors_and_ceilings[
         surface_index
     ]
@@ -194,8 +194,8 @@ def surface_ui(room_index: int, surface_index: int):
     doors_and_windows_ui(room_index, surface_index)
 
 
-def doors_and_windows_ui(room_index, surface_index):
-    def _delete_door_or_window(door_or_window_id: UUID):
+def doors_and_windows_ui(room_index, surface_index) -> None:
+    def _delete_door_or_window(door_or_window_id: UUID) -> None:
         pass
 
     with st.expander("Doors and Windows", expanded=True):
@@ -234,7 +234,7 @@ def doors_and_windows_ui(room_index, surface_index):
 
 def select_material_ui(
     current_surface: WallFloorOrCeiling, room_index: int, surface_index: int
-):
+) -> None:
     def _get_material_by_id(_id: UUID) -> Material:
         return next(
             material for material in st.session_state.materials if material.id == _id

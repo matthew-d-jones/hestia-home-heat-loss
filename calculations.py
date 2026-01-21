@@ -3,7 +3,7 @@ from uuid import UUID
 import streamlit as st
 
 from materials import Material
-from room import DoorOrWindow, AirOrGround
+from room import DoorOrWindow
 
 
 def _get_material(material_id: UUID) -> Material:

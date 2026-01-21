@@ -1,5 +1,5 @@
 import streamlit as st
-from room import Room, WallFloorOrCeiling, DoorOrWindow, AirOrGround
+from room import Room, WallFloorOrCeiling, DoorOrWindow
 from materials import Material, MaterialType
 
 

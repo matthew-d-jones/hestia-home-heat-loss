@@ -10,7 +10,7 @@ prepare_environment:
   script:
     - wget -qO- https://astral.sh/uv/install.sh | sh
     - source $HOME/.local/bin/env
-    - uv sync -locked
+    - uv sync --locked
 
 type_check:
   stage: test

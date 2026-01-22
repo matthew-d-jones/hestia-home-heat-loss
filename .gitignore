@@ -112,3 +112,5 @@ dmypy.json
 
 # saved session state
 session_state.pickle
+
+.continue/

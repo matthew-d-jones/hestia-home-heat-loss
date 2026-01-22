@@ -177,7 +177,7 @@ def surface_ui(room_index: int, surface_index: int) -> None:
     st.session_state.rooms[room_index].walls_floors_and_ceilings[
         surface_index
     ].area = st.number_input(
-        label="Surface area in m^2",
+        label="Surface area in m²",
         key=f"{current_surface.id}_volume_edit",
         value=current_surface.area,
     )

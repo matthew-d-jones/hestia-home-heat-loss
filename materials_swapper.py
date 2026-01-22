@@ -43,14 +43,12 @@ def material_swapper_ui():
         material_names = [material.name for material in st.session_state.materials]
 
         old_material = st.selectbox(
-            label="Target material",
-            options=material_names,
-            key="swap_old_material"
+            label="Target material", options=material_names, key="swap_old_material"
         )
         new_material = st.selectbox(
             label="Replace target material with this material",
             options=material_names,
-            key="swap_new_material"
+            key="swap_new_material",
         )
 
         # Validate that different materials are selected
@@ -61,7 +59,7 @@ def material_swapper_ui():
             label="Swap",
             on_click=_swap_material,
             args=(old_material, new_material),
-            disabled=(old_material == new_material)
+            disabled=(old_material == new_material),
         ):
             st.rerun()
 

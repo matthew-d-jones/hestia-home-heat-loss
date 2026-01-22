@@ -119,13 +119,13 @@ class TestCalculateHeatLossForDoorOrWindow:
         delta_t = 22.0  # 22 degree difference
 
         # Expected: 22 * 1.5 (u_value) * 2.0 (area) = 66.0 Watts
-        result = _calculate_heat_loss_for_door_or_window(
-            sample_door_or_window, delta_t
-        )
+        result = _calculate_heat_loss_for_door_or_window(sample_door_or_window, delta_t)
 
         assert result == pytest.approx(66.0)
 
-    def test_zero_delta_t(self, mock_streamlit, sample_materials, sample_door_or_window):
+    def test_zero_delta_t(
+        self, mock_streamlit, sample_materials, sample_door_or_window
+    ):
         """Should return zero heat loss when temperature difference is zero"""
         mock_streamlit.materials = sample_materials
 
@@ -141,18 +141,14 @@ class TestCalculateHeatLossForDoorOrWindow:
         delta_t = -10.0
 
         # Expected: -10 * 1.5 * 2.0 = -30.0 Watts (heat gain)
-        result = _calculate_heat_loss_for_door_or_window(
-            sample_door_or_window, delta_t
-        )
+        result = _calculate_heat_loss_for_door_or_window(sample_door_or_window, delta_t)
 
         assert result == pytest.approx(-30.0)
 
     def test_zero_area_door_or_window(self, mock_streamlit, sample_materials):
         """Should return zero heat loss for zero area"""
         mock_streamlit.materials = sample_materials
-        zero_area_window = DoorOrWindow(
-            material_id=sample_materials[2].id, area=0.0
-        )
+        zero_area_window = DoorOrWindow(material_id=sample_materials[2].id, area=0.0)
 
         result = _calculate_heat_loss_for_door_or_window(zero_area_window, 20.0)
 
@@ -162,7 +158,8 @@ class TestCalculateHeatLossForDoorOrWindow:
         """Should calculate correctly with high U-value (poor insulation)"""
         mock_streamlit.materials = sample_materials
         poorly_insulated = DoorOrWindow(
-            material_id=sample_materials[3].id, area=2.0  # Door with u_value=2.5
+            material_id=sample_materials[3].id,
+            area=2.0,  # Door with u_value=2.5
         )
 
         result = _calculate_heat_loss_for_door_or_window(poorly_insulated, 20.0)
@@ -174,7 +171,8 @@ class TestCalculateHeatLossForDoorOrWindow:
         """Should calculate correctly with low U-value (good insulation)"""
         mock_streamlit.materials = sample_materials
         well_insulated = DoorOrWindow(
-            material_id=sample_materials[1].id, area=2.0  # u_value=0.3
+            material_id=sample_materials[1].id,
+            area=2.0,  # u_value=0.3
         )
 
         result = _calculate_heat_loss_for_door_or_window(well_insulated, 20.0)
@@ -274,9 +272,9 @@ class TestCalculateHeatLoss:
 
         delta_t_air = 22.0
         # Air change: 0.33 * 60 * 0.5 * 22 = 217.8 W
-        expected_air_change = 0.33 * 60.0 * 0.5 * 22.0
+        expected_air_change = 0.33 * 60.0 * 0.5 * delta_t_air
         # Conduction: 22 * 2.0 * 30.0 = 1320.0 W
-        expected_conduction = 22.0 * 2.0 * 30.0
+        expected_conduction = delta_t_air * 2.0 * 30.0
 
         assert air_change_heat_loss == pytest.approx(expected_air_change)
         assert conduction_heat_loss == pytest.approx(expected_conduction)
@@ -321,7 +319,7 @@ class TestCalculateHeatLoss:
 
         delta_t_ground = 9.0  # 19 - 10
         # Conduction through floor: 9 * 2.0 * 20.0 = 360.0 W
-        expected_floor_loss = 9.0 * 2.0 * 20.0
+        expected_floor_loss = delta_t_ground * 2.0 * 20.0
 
         assert conduction_heat_loss == pytest.approx(expected_floor_loss)
 
@@ -367,7 +365,7 @@ class TestCalculateHeatLoss:
         delta_t_ground = 9.0
         # Floor: 9 * 1.0 * 20.0 = 180.0 W
         # Wall: 22 * 2.0 * 15.0 = 660.0 W
-        expected_conduction = (9.0 * 1.0 * 20.0) + (22.0 * 2.0 * 15.0)
+        expected_conduction = (delta_t_ground * 1.0 * 20.0) + (delta_t_air * 2.0 * 15.0)
 
         assert conduction_heat_loss == pytest.approx(expected_conduction)
 
@@ -408,7 +406,7 @@ class TestCalculateHeatLoss:
         # Wall area minus window: 16 m²
         # Wall loss: 22 * 2.0 * 16 = 704.0 W
         # Window loss: 22 * 1.5 * 4.0 = 132.0 W
-        expected_conduction = (22.0 * 2.0 * 16.0) + (22.0 * 1.5 * 4.0)
+        expected_conduction = (delta_t * 2.0 * 16.0) + (delta_t * 1.5 * 4.0)
 
         assert conduction_heat_loss == pytest.approx(expected_conduction)
 
@@ -498,8 +496,9 @@ class TestCalculateHeatLoss:
         assert conduction_heat_loss == 0.0
         assert all(loss == 0.0 for loss in heat_loss_by_room)
 
-
-    def test_negative_temperature_difference_heat_gain(self, mock_streamlit, sample_materials):
+    def test_negative_temperature_difference_heat_gain(
+        self, mock_streamlit, sample_materials
+    ):
         mock_streamlit.materials = sample_materials
 
         surface = WallFloorOrCeiling(
@@ -533,7 +532,9 @@ class TestCalculateHeatLoss:
         assert air_change_heat_loss < 0.0
         assert conduction_heat_loss < 0.0
 
-    def test_room_with_multiple_doors_and_windows(self, mock_streamlit, sample_materials):
+    def test_room_with_multiple_doors_and_windows(
+        self, mock_streamlit, sample_materials
+    ):
         mock_streamlit.materials = sample_materials
 
         window1 = DoorOrWindow(material_id=sample_materials[2].id, area=2.0)
@@ -573,7 +574,9 @@ class TestCalculateHeatLoss:
         expected_wall_loss = delta_t * 2.0 * wall_area
         expected_window_loss = delta_t * 1.5 * (2.0 + 3.0)
         expected_door_loss = delta_t * 2.5 * 2.5
-        expected_conduction = expected_wall_loss + expected_window_loss + expected_door_loss
+        expected_conduction = (
+            expected_wall_loss + expected_window_loss + expected_door_loss
+        )
 
         assert conduction_heat_loss == pytest.approx(expected_conduction)
 
@@ -766,7 +769,9 @@ class TestCalculateHeatLoss:
         assert conduction_heat_loss == 0.0
         assert air_change_heat_loss > 0.0
 
-    def test_door_window_area_equals_surface_area(self, mock_streamlit, sample_materials):
+    def test_door_window_area_equals_surface_area(
+        self, mock_streamlit, sample_materials
+    ):
         mock_streamlit.materials = sample_materials
 
         window = DoorOrWindow(material_id=sample_materials[2].id, area=20.0)
@@ -803,7 +808,9 @@ class TestCalculateHeatLoss:
 
         assert conduction_heat_loss == pytest.approx(expected_window_loss)
 
-    def test_door_window_area_exceeds_surface_area(self, mock_streamlit, sample_materials):
+    def test_door_window_area_exceeds_surface_area(
+        self, mock_streamlit, sample_materials
+    ):
         mock_streamlit.materials = sample_materials
 
         window = DoorOrWindow(material_id=sample_materials[2].id, area=25.0)

@@ -1,10 +1,6 @@
 import streamlit as st
 
-st.set_page_config(
-    page_title="Heat Loss Calculator",
-    page_icon="🏠",
-    layout="wide"
-)
+st.set_page_config(page_title="Heat Loss Calculator", page_icon="🏠", layout="wide")
 
 st.title("🏠 Heat Loss Calculator")
 

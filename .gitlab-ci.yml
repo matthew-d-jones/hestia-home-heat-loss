@@ -9,6 +9,10 @@ prepare_environment:
   stage: build
   script:
     - uv sync --locked
+  rules:
+    # Skip if not a merge request or scheduled event
+    - if: $CI_PIPELINE_SOURCE != "merge_request_event" && $CI_PIPELINE_SOURCE != "schedule"
+      when: never
 
 type_check:
   stage: test

@@ -5,14 +5,16 @@ stages:
 default:
   image: ghcr.io/astral-sh/uv:python3.13-alpine3.23
 
-prepare_environment:
-  stage: build
-  script:
-    - uv sync --locked
+workflow:
   rules:
     # Skip if not a merge request or scheduled event
     - if: $CI_PIPELINE_SOURCE != "merge_request_event" && $CI_PIPELINE_SOURCE != "schedule"
       when: never
+
+prepare_environment:
+  stage: build
+  script:
+    - uv sync --locked
 
 type_check:
   stage: test

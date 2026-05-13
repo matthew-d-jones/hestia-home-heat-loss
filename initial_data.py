@@ -40,6 +40,9 @@ def initialise_data():
             type=MaterialType.ROOF,
             u_value=0.2,
         )
+        composite_door = Material(
+            name="Composite Door", type=MaterialType.DOOR, u_value=1.5
+        )
         st.session_state.materials = [
             solid_wall,
             cavity_wall,
@@ -47,23 +50,33 @@ def initialise_data():
             Material(
                 name="EWI (80mm Wood Fibre + 225mm Solid Brick)",
                 type=MaterialType.WALL,
-                u_value=0.37,
+                u_value=1.0 / ((0.225 / 2.0) + (0.08 / 0.04)),
             ),
             Material(
                 name="EWI (100mm Wood Fibre + 225mm Solid Brick)",
                 type=MaterialType.WALL,
-                u_value=0.31,
+                u_value=1.0 / ((0.225 / 2.0) + (0.1 / 0.04)),
             ),
             Material(
                 name="EWI (120mm Wood Fibre + 225mm Solid Brick)",
                 type=MaterialType.WALL,
-                u_value=0.27,
+                u_value=1.0 / ((0.225 / 2.0) + (0.12 / 0.04)),
+            ),
+            Material(
+                name="Baumit EWI (100mm openTherm + 225mm Solid Brick + 5mm Star Contact)",
+                type=MaterialType.WALL,
+                u_value=1 / ((0.225 / 2.0) + (0.1 / 0.031) + (0.05 / 0.82)),
+            ),
+            Material(
+                name="Baumit EWI (120mm openTherm + 225mm Solid Brick + 5mm Star Contact)",
+                type=MaterialType.WALL,
+                u_value=1.0 / ((0.225 / 2.0) + (0.12 / 0.031) + (0.05 / 0.82)),
             ),
             double_glazing,
             Material(name="PVC Triple Glazed", type=MaterialType.WINDOW, u_value=1.0),
             solid_wood_door,
             wood_double_glazed_door,
-            Material(name="Composite Door", type=MaterialType.DOOR, u_value=1.5),
+            composite_door,
             pvc_door,
             suspended_floor,
             solid_floor,
@@ -138,7 +151,7 @@ def initialise_data():
                         area=5.0 * 2.4,
                         doors_and_windows=[
                             DoorOrWindow(
-                                material_id=wood_double_glazed_door.id, area=4.0 * 2.2
+                                material_id=wood_double_glazed_door.id, area=3.0 * 2.1
                             )
                         ],
                     ),
@@ -221,7 +234,7 @@ def initialise_data():
                         name="front wall",
                         area=1.74 * 2.4,
                         doors_and_windows=[
-                            DoorOrWindow(material_id=solid_wood_door.id, area=1.2 * 2.2)
+                            DoorOrWindow(material_id=composite_door.id, area=1.0 * 2.0)
                         ],
                     ),
                 ],

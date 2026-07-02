@@ -39,10 +39,18 @@ def initialise_data():
             name="Solid Floor", type=MaterialType.SOLID_FLOOR, u_value=1.1
         )
         insulated_slab_floor = Material(
-            name="Insulated Slab Floor (100mm concrete, 100mm PIR)", type=MaterialType.SOLID_FLOOR, u_value=0.2
+            name="Insulated Slab Floor (100mm concrete, 100mm PIR)",
+            type=MaterialType.SOLID_FLOOR,
+            u_value=0.2,
         )
-        roof_panel = Material(name="Kingspan QuadCore KS1000RW Roof Panel (100mm)", type=MaterialType.ROOF, u_value=0.18)
-        opentherm_120_wall = Material(name="OpenTherm 120mm only", type=MaterialType.WALL, u_value=0.26)
+        roof_panel = Material(
+            name="Kingspan QuadCore KS1000RW Roof Panel (100mm)",
+            type=MaterialType.ROOF,
+            u_value=0.18,
+        )
+        opentherm_120_wall = Material(
+            name="OpenTherm 120mm only", type=MaterialType.WALL, u_value=0.26
+        )
         cavity_wall = Material(
             name="Insulated Cavity", type=MaterialType.WALL, u_value=0.2
         )
@@ -147,9 +155,7 @@ def initialise_data():
                             name="far wall",
                             area=2.5 * 2.2,
                             doors_and_windows=[
-                                DoorOrWindow(
-                                    material_id=pvc_door.id, area=1.6 * 2.0
-                                )
+                                DoorOrWindow(material_id=pvc_door.id, area=1.6 * 2.0)
                             ],
                         ),
                         WallFloorOrCeiling(
@@ -157,9 +163,7 @@ def initialise_data():
                             name="near wall",
                             area=2.5 * 2.2,
                             doors_and_windows=[
-                                DoorOrWindow(
-                                    material_id=pvc_door.id, area=1.0 * 2.0
-                                )
+                                DoorOrWindow(material_id=pvc_door.id, area=1.0 * 2.0)
                             ],
                         ),
                     ],
@@ -224,7 +228,8 @@ def initialise_data():
                             area=5.0 * 2.4,
                             doors_and_windows=[
                                 DoorOrWindow(
-                                    material_id=wood_double_glazed_door.id, area=3.0 * 2.1
+                                    material_id=wood_double_glazed_door.id,
+                                    area=3.0 * 2.1,
                                 )
                             ],
                         ),
@@ -233,8 +238,12 @@ def initialise_data():
                             name="ceiling",
                             area=2.44 * 6.0,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=double_glazing.id, area=0.5 * 1.0),
-                                DoorOrWindow(material_id=double_glazing.id, area=0.5 * 1.0),
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=0.5 * 1.0
+                                ),
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=0.5 * 1.0
+                                ),
                             ],
                         ),
                     ],
@@ -254,7 +263,9 @@ def initialise_data():
                             name="front wall",
                             area=3.61 * 2.4,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=double_glazing.id, area=3.0 * 1.2)
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=3.0 * 1.2
+                                )
                             ],
                         ),
                     ],
@@ -279,7 +290,9 @@ def initialise_data():
                             name="back wall",
                             area=2.5 * 2.4,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=double_glazing.id, area=1.2 * 1.2)
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=1.2 * 1.2
+                                )
                             ],
                         ),
                     ],
@@ -299,7 +312,9 @@ def initialise_data():
                             name="side wall",
                             area=4.43 * 2.4,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=double_glazing.id, area=1.0 * 1.2),
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=1.0 * 1.2
+                                ),
                             ],
                         ),
                         WallFloorOrCeiling(  # we ignore porch for now
@@ -307,7 +322,9 @@ def initialise_data():
                             name="front wall",
                             area=1.74 * 2.4,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=composite_door.id, area=1.0 * 2.0)
+                                DoorOrWindow(
+                                    material_id=composite_door.id, area=1.0 * 2.0
+                                )
                             ],
                         ),
                     ],
@@ -327,7 +344,9 @@ def initialise_data():
                             name="side wall",
                             area=2.05 * 2.4,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=double_glazing.id, area=1.0 * 1.2)
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=1.0 * 1.2
+                                )
                             ],
                         ),
                     ],
@@ -347,7 +366,9 @@ def initialise_data():
                             name="side wall",
                             area=1.0 * 2.4,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=double_glazing.id, area=0.4 * 1.2)
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=0.4 * 1.2
+                                )
                             ],
                         ),
                     ],
@@ -362,7 +383,9 @@ def initialise_data():
                             name="front wall",
                             area=3.61 * 2.4,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=double_glazing.id, area=3.5 * 1.2)
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=3.5 * 1.2
+                                )
                             ],
                         ),
                         WallFloorOrCeiling(
@@ -385,7 +408,9 @@ def initialise_data():
                             name="front wall",
                             area=1.94 * 2.4,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=double_glazing.id, area=1.2 * 1.2)
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=1.2 * 1.2
+                                )
                             ],
                         ),
                         WallFloorOrCeiling(
@@ -405,7 +430,9 @@ def initialise_data():
                             name="back wall",
                             area=3.15 * 2.4,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=double_glazing.id, area=2 * 1.2)
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=2 * 1.2
+                                )
                             ],
                         ),
                         WallFloorOrCeiling(

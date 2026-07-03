@@ -1,6 +1,15 @@
 import streamlit as st
 from room import Room, WallFloorOrCeiling, DoorOrWindow
 from materials import Material, MaterialType
+from enum import StrEnum, auto
+
+
+class Building(StrEnum):
+    HOUSE = auto()
+    WORKSHOP = auto()
+
+
+BUILDING = Building.WORKSHOP
 
 
 def initialise_data():
@@ -29,6 +38,19 @@ def initialise_data():
         solid_floor = Material(
             name="Solid Floor", type=MaterialType.SOLID_FLOOR, u_value=1.1
         )
+        insulated_slab_floor = Material(
+            name="Insulated Slab Floor (100mm concrete, 100mm PIR)",
+            type=MaterialType.SOLID_FLOOR,
+            u_value=0.2,
+        )
+        roof_panel = Material(
+            name="Kingspan QuadCore KS1000RW Roof Panel (100mm)",
+            type=MaterialType.ROOF,
+            u_value=0.18,
+        )
+        opentherm_120_wall = Material(
+            name="OpenTherm 120mm only", type=MaterialType.WALL, u_value=0.26
+        )
         cavity_wall = Material(
             name="Insulated Cavity", type=MaterialType.WALL, u_value=0.2
         )
@@ -44,6 +66,9 @@ def initialise_data():
             name="Composite Door", type=MaterialType.DOOR, u_value=1.5
         )
         st.session_state.materials = [
+            insulated_slab_floor,
+            roof_panel,
+            opentherm_120_wall,
             solid_wall,
             cavity_wall,
             solid_insulated_ceiling,
@@ -93,253 +118,328 @@ def initialise_data():
             ),
         ]
 
-        st.session_state.rooms = [
-            Room(
-                name="kitchen original",
-                volume=3.0 * 5.65 * 2.4,
-                air_changes_per_hour=1.5,
-                walls_floors_and_ceilings=[
-                    WallFloorOrCeiling(
-                        material_id=suspended_floor.id,
-                        name="floor",
-                        area=3.0 * 5.65,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="side wall",
-                        area=2.5 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=pvc_door.id, area=1.2 * 2.2)
-                        ],
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="back wall left",
-                        area=0.5 * 2.4,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="back wall right",
-                        area=0.5 * 2.4,
-                    ),
-                ],
-            ),
-            Room(
-                name="kitchen extension",
-                volume=2.44 * 5.0 * 2.4,
-                air_changes_per_hour=1.5,
-                walls_floors_and_ceilings=[
-                    WallFloorOrCeiling(
-                        material_id=solid_floor.id,
-                        name="floor",
-                        area=2.44 * 5.0,
-                        is_in_contact_with_ground=True,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=cavity_wall.id,
-                        name="side wall left",
-                        area=2.44 * 2.4,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=cavity_wall.id,
-                        name="side wall right",
-                        area=2.44 * 2.4,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=cavity_wall.id,
-                        name="back wall",
-                        area=5.0 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(
-                                material_id=wood_double_glazed_door.id, area=3.0 * 2.1
-                            )
-                        ],
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_insulated_ceiling.id,
-                        name="ceiling",
-                        area=2.44 * 6.0,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=double_glazing.id, area=0.5 * 1.0),
-                            DoorOrWindow(material_id=double_glazing.id, area=0.5 * 1.0),
-                        ],
-                    ),
-                ],
-            ),
-            Room(
-                name="living room",
-                volume=4.03 * 3.61 * 2.4,
-                air_changes_per_hour=1.0,
-                walls_floors_and_ceilings=[
-                    WallFloorOrCeiling(
-                        material_id=suspended_floor.id,
-                        name="floor",
-                        area=4.03 * 3.61,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="front wall",
-                        area=3.61 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=double_glazing.id, area=3.0 * 1.2)
-                        ],
-                    ),
-                ],
-            ),
-            Room(
-                name="bathroom",
-                volume=2.5 * 2.5 * 2.4,
-                air_changes_per_hour=1.5,
-                walls_floors_and_ceilings=[
-                    WallFloorOrCeiling(
-                        material_id=ceiling_200.id,
-                        name="ceiling",
-                        area=2.5 * 2.5,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="side wall",
-                        area=2.5 * 2.4,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="back wall",
-                        area=2.5 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=double_glazing.id, area=1.2 * 1.2)
-                        ],
-                    ),
-                ],
-            ),
-            Room(
-                name="hallway downstairs",
-                volume=4.43 * 1.74 * 2.4,
-                air_changes_per_hour=1.0,
-                walls_floors_and_ceilings=[
-                    WallFloorOrCeiling(
-                        material_id=suspended_floor.id,
-                        name="floor",
-                        area=4.43 * 1.74,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="side wall",
-                        area=4.43 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=double_glazing.id, area=1.0 * 1.2),
-                        ],
-                    ),
-                    WallFloorOrCeiling(  # we ignore porch for now
-                        material_id=solid_wall.id,
-                        name="front wall",
-                        area=1.74 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=composite_door.id, area=1.0 * 2.0)
-                        ],
-                    ),
-                ],
-            ),
-            Room(
-                name="landing",
-                volume=2.05 * 1.94 * 2.4,
-                air_changes_per_hour=1.0,
-                walls_floors_and_ceilings=[
-                    WallFloorOrCeiling(
-                        material_id=ceiling_200.id,
-                        name="ceiling",
-                        area=2.05 * 1.94,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="side wall",
-                        area=2.05 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=double_glazing.id, area=1.0 * 1.2)
-                        ],
-                    ),
-                ],
-            ),
-            Room(
-                name="downstairs wc",
-                volume=1.0 * 1.0 * 2.4,
-                air_changes_per_hour=1.5,
-                walls_floors_and_ceilings=[
-                    WallFloorOrCeiling(
-                        material_id=suspended_floor.id,
-                        name="floor",
-                        area=1.0 * 1.0,
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="side wall",
-                        area=1.0 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=double_glazing.id, area=0.4 * 1.2)
-                        ],
-                    ),
-                ],
-            ),
-            Room(
-                name="bedroom front large",
-                volume=4.03 * 3.61 * 2.4,
-                air_changes_per_hour=1.0,
-                walls_floors_and_ceilings=[
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="front wall",
-                        area=3.61 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=double_glazing.id, area=3.5 * 1.2)
-                        ],
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=ceiling_200.id,
-                        name="ceiling",
-                        area=4.03 * 3.61,
-                    ),
-                ],
-            ),
-            Room(
-                name="bedroom front small",
-                volume=2.28 * 1.94 * 2.4,
-                air_changes_per_hour=1.0,
-                walls_floors_and_ceilings=[
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id, name="side wall", area=2.28 * 2.4
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="front wall",
-                        area=1.94 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=double_glazing.id, area=1.2 * 1.2)
-                        ],
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=ceiling_200.id,
-                        name="ceiling",
-                        area=2.28 * 1.94,
-                    ),
-                ],
-            ),
-            Room(
-                name="bedroom back",
-                volume=3.15 * 3.12 * 2.4,
-                air_changes_per_hour=1.0,
-                walls_floors_and_ceilings=[
-                    WallFloorOrCeiling(
-                        material_id=solid_wall.id,
-                        name="back wall",
-                        area=3.15 * 2.4,
-                        doors_and_windows=[
-                            DoorOrWindow(material_id=double_glazing.id, area=2 * 1.2)
-                        ],
-                    ),
-                    WallFloorOrCeiling(
-                        material_id=ceiling_200.id,
-                        name="ceiling",
-                        area=3.15 * 3.12,
-                    ),
-                ],
-            ),
-        ]
+        if BUILDING == Building.WORKSHOP:
+            st.session_state.rooms = [
+                Room(
+                    name="main",
+                    volume=6.0 * 2.5 * 2.2,
+                    air_changes_per_hour=0.5,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=roof_panel.id,
+                            name="ceiling",
+                            area=6.0 * 2.6,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=insulated_slab_floor.id,
+                            name="floor",
+                            area=6.0 * 2.5,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=opentherm_120_wall.id,
+                            name="back wall",
+                            area=6.0 * 2.3,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=opentherm_120_wall.id,
+                            name="front wall",
+                            area=6.0 * 2.0,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=1.2 * 1.2
+                                )
+                            ],
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=opentherm_120_wall.id,
+                            name="far wall",
+                            area=2.5 * 2.2,
+                            doors_and_windows=[
+                                DoorOrWindow(material_id=pvc_door.id, area=1.6 * 2.0)
+                            ],
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=opentherm_120_wall.id,
+                            name="near wall",
+                            area=2.5 * 2.2,
+                            doors_and_windows=[
+                                DoorOrWindow(material_id=pvc_door.id, area=1.0 * 2.0)
+                            ],
+                        ),
+                    ],
+                )
+            ]
+        else:
+            st.session_state.rooms = [
+                Room(
+                    name="kitchen original",
+                    volume=3.0 * 5.65 * 2.4,
+                    air_changes_per_hour=1.5,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=suspended_floor.id,
+                            name="floor",
+                            area=3.0 * 5.65,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="side wall",
+                            area=2.5 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(material_id=pvc_door.id, area=1.2 * 2.2)
+                            ],
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="back wall left",
+                            area=0.5 * 2.4,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="back wall right",
+                            area=0.5 * 2.4,
+                        ),
+                    ],
+                ),
+                Room(
+                    name="kitchen extension",
+                    volume=2.44 * 5.0 * 2.4,
+                    air_changes_per_hour=1.5,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=solid_floor.id,
+                            name="floor",
+                            area=2.44 * 5.0,
+                            is_in_contact_with_ground=True,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=cavity_wall.id,
+                            name="side wall left",
+                            area=2.44 * 2.4,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=cavity_wall.id,
+                            name="side wall right",
+                            area=2.44 * 2.4,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=cavity_wall.id,
+                            name="back wall",
+                            area=5.0 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=wood_double_glazed_door.id,
+                                    area=3.0 * 2.1,
+                                )
+                            ],
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_insulated_ceiling.id,
+                            name="ceiling",
+                            area=2.44 * 6.0,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=0.5 * 1.0
+                                ),
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=0.5 * 1.0
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                Room(
+                    name="living room",
+                    volume=4.03 * 3.61 * 2.4,
+                    air_changes_per_hour=1.0,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=suspended_floor.id,
+                            name="floor",
+                            area=4.03 * 3.61,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="front wall",
+                            area=3.61 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=3.0 * 1.2
+                                )
+                            ],
+                        ),
+                    ],
+                ),
+                Room(
+                    name="bathroom",
+                    volume=2.5 * 2.5 * 2.4,
+                    air_changes_per_hour=1.5,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=ceiling_200.id,
+                            name="ceiling",
+                            area=2.5 * 2.5,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="side wall",
+                            area=2.5 * 2.4,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="back wall",
+                            area=2.5 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=1.2 * 1.2
+                                )
+                            ],
+                        ),
+                    ],
+                ),
+                Room(
+                    name="hallway downstairs",
+                    volume=4.43 * 1.74 * 2.4,
+                    air_changes_per_hour=1.0,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=suspended_floor.id,
+                            name="floor",
+                            area=4.43 * 1.74,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="side wall",
+                            area=4.43 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=1.0 * 1.2
+                                ),
+                            ],
+                        ),
+                        WallFloorOrCeiling(  # we ignore porch for now
+                            material_id=solid_wall.id,
+                            name="front wall",
+                            area=1.74 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=composite_door.id, area=1.0 * 2.0
+                                )
+                            ],
+                        ),
+                    ],
+                ),
+                Room(
+                    name="landing",
+                    volume=2.05 * 1.94 * 2.4,
+                    air_changes_per_hour=1.0,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=ceiling_200.id,
+                            name="ceiling",
+                            area=2.05 * 1.94,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="side wall",
+                            area=2.05 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=1.0 * 1.2
+                                )
+                            ],
+                        ),
+                    ],
+                ),
+                Room(
+                    name="downstairs wc",
+                    volume=1.0 * 1.0 * 2.4,
+                    air_changes_per_hour=1.5,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=suspended_floor.id,
+                            name="floor",
+                            area=1.0 * 1.0,
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="side wall",
+                            area=1.0 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=0.4 * 1.2
+                                )
+                            ],
+                        ),
+                    ],
+                ),
+                Room(
+                    name="bedroom front large",
+                    volume=4.03 * 3.61 * 2.4,
+                    air_changes_per_hour=1.0,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="front wall",
+                            area=3.61 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=3.5 * 1.2
+                                )
+                            ],
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=ceiling_200.id,
+                            name="ceiling",
+                            area=4.03 * 3.61,
+                        ),
+                    ],
+                ),
+                Room(
+                    name="bedroom front small",
+                    volume=2.28 * 1.94 * 2.4,
+                    air_changes_per_hour=1.0,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id, name="side wall", area=2.28 * 2.4
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="front wall",
+                            area=1.94 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=1.2 * 1.2
+                                )
+                            ],
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=ceiling_200.id,
+                            name="ceiling",
+                            area=2.28 * 1.94,
+                        ),
+                    ],
+                ),
+                Room(
+                    name="bedroom back",
+                    volume=3.15 * 3.12 * 2.4,
+                    air_changes_per_hour=1.0,
+                    walls_floors_and_ceilings=[
+                        WallFloorOrCeiling(
+                            material_id=solid_wall.id,
+                            name="back wall",
+                            area=3.15 * 2.4,
+                            doors_and_windows=[
+                                DoorOrWindow(
+                                    material_id=double_glazing.id, area=2 * 1.2
+                                )
+                            ],
+                        ),
+                        WallFloorOrCeiling(
+                            material_id=ceiling_200.id,
+                            name="ceiling",
+                            area=3.15 * 3.12,
+                        ),
+                    ],
+                ),
+            ]

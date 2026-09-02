@@ -9,7 +9,8 @@ class Building(StrEnum):
     WORKSHOP = auto()
 
 
-BUILDING = Building.WORKSHOP
+BUILDING = Building.HOUSE
+SINGLE_STORY_HEIGHT = 2.8
 
 
 def initialise_data():
@@ -173,59 +174,59 @@ def initialise_data():
             st.session_state.rooms = [
                 Room(
                     name="kitchen original",
-                    volume=3.0 * 5.65 * 2.4,
+                    volume=3.0 * 6.0 * SINGLE_STORY_HEIGHT,
                     air_changes_per_hour=1.5,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
                             material_id=suspended_floor.id,
                             name="floor",
-                            area=3.0 * 5.65,
+                            area=3.0 * 6.0,
                         ),
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="side wall",
-                            area=2.5 * 2.4,
+                            area=2.87 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=pvc_door.id, area=1.2 * 2.2)
+                                DoorOrWindow(material_id=composite_door.id, area=0.86 * 2.1)
                             ],
                         ),
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="back wall left",
-                            area=0.5 * 2.4,
+                            area=0.4 * SINGLE_STORY_HEIGHT,
                         ),
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="back wall right",
-                            area=0.5 * 2.4,
+                            area=0.4 * SINGLE_STORY_HEIGHT,
                         ),
                     ],
                 ),
                 Room(
                     name="kitchen extension",
-                    volume=2.44 * 5.0 * 2.4,
+                    volume=2.2 * 5.2 * SINGLE_STORY_HEIGHT,
                     air_changes_per_hour=1.5,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
                             material_id=solid_floor.id,
                             name="floor",
-                            area=2.44 * 5.0,
+                            area=2.2 * 5.2,
                             is_in_contact_with_ground=True,
                         ),
                         WallFloorOrCeiling(
                             material_id=cavity_wall.id,
                             name="side wall left",
-                            area=2.44 * 2.4,
+                            area=2.2 * SINGLE_STORY_HEIGHT,
                         ),
                         WallFloorOrCeiling(
                             material_id=cavity_wall.id,
                             name="side wall right",
-                            area=2.44 * 2.4,
+                            area=2.2 * SINGLE_STORY_HEIGHT,
                         ),
                         WallFloorOrCeiling(
                             material_id=cavity_wall.id,
                             name="back wall",
-                            area=5.0 * 2.4,
+                            area=5.2 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
                                     material_id=wood_double_glazed_door.id,
@@ -236,7 +237,7 @@ def initialise_data():
                         WallFloorOrCeiling(
                             material_id=solid_insulated_ceiling.id,
                             name="ceiling",
-                            area=2.44 * 6.0,
+                            area=2.2 * 6.0,
                             doors_and_windows=[
                                 DoorOrWindow(
                                     material_id=double_glazing.id, area=0.5 * 1.0
@@ -250,18 +251,18 @@ def initialise_data():
                 ),
                 Room(
                     name="living room",
-                    volume=4.03 * 3.61 * 2.4,
+                    volume=4.03 * 4.0 * SINGLE_STORY_HEIGHT,
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
                             material_id=suspended_floor.id,
                             name="floor",
-                            area=4.03 * 3.61,
+                            area=4.03 * 4.0,
                         ),
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="front wall",
-                            area=3.61 * 2.4,
+                            area=4.0 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
                                     material_id=double_glazing.id, area=3.0 * 1.2
@@ -272,26 +273,26 @@ def initialise_data():
                 ),
                 Room(
                     name="bathroom",
-                    volume=2.5 * 2.5 * 2.4,
+                    volume=2.65 * 2.5 * SINGLE_STORY_HEIGHT,
                     air_changes_per_hour=1.5,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
                             material_id=ceiling_200.id,
                             name="ceiling",
-                            area=2.5 * 2.5,
+                            area=2.65 * 2.5,
                         ),
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="side wall",
-                            area=2.5 * 2.4,
+                            area=2.5 * SINGLE_STORY_HEIGHT,
                         ),
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="back wall",
-                            area=2.5 * 2.4,
+                            area=2.65 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
-                                    material_id=double_glazing.id, area=1.2 * 1.2
+                                    material_id=double_glazing.id, area=0.9 * 1.0
                                 )
                             ],
                         ),
@@ -299,18 +300,18 @@ def initialise_data():
                 ),
                 Room(
                     name="hallway downstairs",
-                    volume=4.43 * 1.74 * 2.4,
+                    volume=4.43 * 2.0 * SINGLE_STORY_HEIGHT,
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
                             material_id=suspended_floor.id,
                             name="floor",
-                            area=4.43 * 1.74,
+                            area=4.43 * 2.0,
                         ),
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="side wall",
-                            area=4.43 * 2.4,
+                            area=4.43 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
                                     material_id=double_glazing.id, area=1.0 * 1.2
@@ -320,10 +321,10 @@ def initialise_data():
                         WallFloorOrCeiling(  # we ignore porch for now
                             material_id=solid_wall.id,
                             name="front wall",
-                            area=1.74 * 2.4,
+                            area=2.0 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
-                                    material_id=composite_door.id, area=1.0 * 2.0
+                                    material_id=composite_door.id, area=0.9 * 2.0
                                 )
                             ],
                         ),
@@ -331,7 +332,7 @@ def initialise_data():
                 ),
                 Room(
                     name="landing",
-                    volume=2.05 * 1.94 * 2.4,
+                    volume=2.05 * 1.94 * SINGLE_STORY_HEIGHT,
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
@@ -342,7 +343,7 @@ def initialise_data():
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="side wall",
-                            area=2.05 * 2.4,
+                            area=2.05 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
                                     material_id=double_glazing.id, area=1.0 * 1.2
@@ -353,7 +354,7 @@ def initialise_data():
                 ),
                 Room(
                     name="downstairs wc",
-                    volume=1.0 * 1.0 * 2.4,
+                    volume=1.0 * 1.0 * SINGLE_STORY_HEIGHT,
                     air_changes_per_hour=1.5,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
@@ -364,10 +365,10 @@ def initialise_data():
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="side wall",
-                            area=1.0 * 2.4,
+                            area=1.0 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
-                                    material_id=double_glazing.id, area=0.4 * 1.2
+                                    material_id=double_glazing.id, area=0.24 * 0.6
                                 )
                             ],
                         ),
@@ -375,41 +376,43 @@ def initialise_data():
                 ),
                 Room(
                     name="bedroom front large",
-                    volume=4.03 * 3.61 * 2.4,
+                    volume=4.03 * 4.0 * SINGLE_STORY_HEIGHT,
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="front wall",
-                            area=3.61 * 2.4,
+                            area=4.0 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
-                                    material_id=double_glazing.id, area=3.5 * 1.2
+                                    material_id=double_glazing.id, area=3.0 * 1.2
                                 )
                             ],
                         ),
                         WallFloorOrCeiling(
                             material_id=ceiling_200.id,
                             name="ceiling",
-                            area=4.03 * 3.61,
+                            area=4.03 * 4.0,
                         ),
                     ],
                 ),
                 Room(
                     name="bedroom front small",
-                    volume=2.28 * 1.94 * 2.4,
+                    volume=2.28 * 1.94 * SINGLE_STORY_HEIGHT,
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id, name="side wall", area=2.28 * 2.4
+                            material_id=solid_wall.id,
+                            name="side wall",
+                            area=2.28 * SINGLE_STORY_HEIGHT,
                         ),
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="front wall",
-                            area=1.94 * 2.4,
+                            area=1.94 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
-                                    material_id=double_glazing.id, area=1.2 * 1.2
+                                    material_id=double_glazing.id, area=1.2 * 1.0
                                 )
                             ],
                         ),
@@ -422,23 +425,23 @@ def initialise_data():
                 ),
                 Room(
                     name="bedroom back",
-                    volume=3.15 * 3.12 * 2.4,
+                    volume=3.35 * 3.12 * SINGLE_STORY_HEIGHT,
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
                             material_id=solid_wall.id,
                             name="back wall",
-                            area=3.15 * 2.4,
+                            area=3.35 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
-                                    material_id=double_glazing.id, area=2 * 1.2
+                                    material_id=double_glazing.id, area=1.2 * 1.46
                                 )
                             ],
                         ),
                         WallFloorOrCeiling(
                             material_id=ceiling_200.id,
                             name="ceiling",
-                            area=3.15 * 3.12,
+                            area=3.35 * 3.12,
                         ),
                     ],
                 ),

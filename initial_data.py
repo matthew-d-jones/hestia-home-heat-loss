@@ -1,4 +1,5 @@
 from enum import StrEnum, auto
+from typing import Literal
 
 import streamlit as st
 
@@ -12,7 +13,7 @@ class Building(StrEnum):
     WORKSHOP = auto()
 
 
-BUILDING = Building.HOUSE
+BUILDING: Literal[Building.HOUSE_INITIAL] = Building.HOUSE_INITIAL
 SINGLE_STORY_HEIGHT = 2.8
 
 

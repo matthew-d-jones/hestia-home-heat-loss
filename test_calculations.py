@@ -1,14 +1,16 @@
-import pytest
-from uuid import uuid4
 from unittest.mock import patch
+from uuid import uuid4
+
+import pytest
 
 from calculations import (
-    _get_material,
     _calculate_heat_loss_for_door_or_window,
+    _get_material,
     calculate_heat_loss,
+    calculate_heat_loss_by_material_type,
 )
-from materials import Material
-from room import Room, WallFloorOrCeiling, DoorOrWindow
+from materials import Material, MaterialType
+from room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
 
 
 @pytest.fixture
@@ -44,7 +46,7 @@ def sample_surface(sample_materials, sample_door_or_window):
     return WallFloorOrCeiling(
         material_id=sample_materials[0].id,  # Brick Wall
         area=20.0,  # 20 square meters
-        is_in_contact_with_ground=False,
+        air_or_ground_contact=AirOrGround.AIR,
         doors_and_windows=[sample_door_or_window],
     )
 
@@ -246,7 +248,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=30.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -278,6 +280,7 @@ class TestCalculateHeatLoss:
 
         assert air_change_heat_loss == pytest.approx(expected_air_change)
         assert conduction_heat_loss == pytest.approx(expected_conduction)
+
         assert total_heat_loss == pytest.approx(
             expected_air_change + expected_conduction
         )
@@ -293,7 +296,7 @@ class TestCalculateHeatLoss:
         floor = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=True,
+            air_or_ground_contact=AirOrGround.GROUND,
             doors_and_windows=[],
         )
 
@@ -307,9 +310,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -325,19 +328,25 @@ class TestCalculateHeatLoss:
 
     def test_mixed_ground_and_air_surfaces(self, mock_streamlit, sample_materials):
         """Should correctly handle both ground and air contact surfaces"""
-        mock_streamlit.materials = sample_materials
+        floor_material = Material(
+            id=uuid4(),
+            name="Floor",
+            type=MaterialType.SOLID_FLOOR,
+            u_value=1.0,
+        )
+        mock_streamlit.materials = [*sample_materials, floor_material]
 
         floor = WallFloorOrCeiling(
-            material_id=sample_materials[4].id,  # Floor, u_value=1.0
+            material_id=floor_material.id,
             area=20.0,
-            is_in_contact_with_ground=True,
+            air_or_ground_contact=AirOrGround.GROUND,
             doors_and_windows=[],
         )
 
         wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,  # Brick Wall, u_value=2.0
             area=15.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -351,9 +360,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -378,7 +387,7 @@ class TestCalculateHeatLoss:
         wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[window],
         )
 
@@ -392,9 +401,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -417,14 +426,14 @@ class TestCalculateHeatLoss:
         surface1 = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
         surface2 = WallFloorOrCeiling(
             material_id=sample_materials[1].id,
             area=15.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -447,8 +456,8 @@ class TestCalculateHeatLoss:
         (
             total_heat_loss,
             heat_loss_by_room,
-            air_change_heat_loss,
-            conduction_heat_loss,
+            _air_change_heat_loss,
+            _conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
             design_indoor_temperature=19.0,
@@ -467,7 +476,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -504,7 +513,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=10.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -519,7 +528,7 @@ class TestCalculateHeatLoss:
 
         (
             total_heat_loss,
-            heat_loss_by_room,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -544,7 +553,7 @@ class TestCalculateHeatLoss:
         wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=25.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[window1, window2, door],
         )
 
@@ -558,9 +567,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -586,21 +595,21 @@ class TestCalculateHeatLoss:
         north_wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
         south_wall = WallFloorOrCeiling(
             material_id=sample_materials[1].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
         floor = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=30.0,
-            is_in_contact_with_ground=True,
+            air_or_ground_contact=AirOrGround.GROUND,
             doors_and_windows=[],
         )
 
@@ -614,9 +623,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -639,7 +648,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -654,7 +663,7 @@ class TestCalculateHeatLoss:
 
         (
             total_heat_loss,
-            heat_loss_by_room,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -673,7 +682,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -687,8 +696,8 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
+            _total_heat_loss,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -709,7 +718,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -723,8 +732,8 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
+            _total_heat_loss,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -742,7 +751,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=0.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -756,8 +765,8 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
+            _total_heat_loss,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -779,7 +788,7 @@ class TestCalculateHeatLoss:
         wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[window],
         )
 
@@ -793,9 +802,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -818,7 +827,7 @@ class TestCalculateHeatLoss:
         wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[window],
         )
 
@@ -832,9 +841,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -856,7 +865,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -871,7 +880,7 @@ class TestCalculateHeatLoss:
 
         (
             total_heat_loss,
-            heat_loss_by_room,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -896,7 +905,7 @@ class TestCalculateHeatLoss:
             surface = WallFloorOrCeiling(
                 material_id=sample_materials[0].id,
                 area=15.0,
-                is_in_contact_with_ground=False,
+                air_or_ground_contact=AirOrGround.AIR,
                 doors_and_windows=[],
             )
 
@@ -925,3 +934,41 @@ class TestCalculateHeatLoss:
         assert all(loss > 0.0 for loss in heat_loss_by_room)
         assert total_heat_loss == sum(heat_loss_by_room)
         assert total_heat_loss == air_change_heat_loss + conduction_heat_loss
+
+
+class TestCalculateHeatLossByMaterialType:
+    def test_aggregates_surface_and_opening_losses_by_type(
+        self, mock_streamlit, sample_materials
+    ):
+        wall, _, window, door = sample_materials
+        wall.type = MaterialType.WALL
+        window.type = MaterialType.WINDOW
+        door.type = MaterialType.DOOR
+        mock_streamlit.materials = sample_materials
+        mock_streamlit.rooms = [
+            Room(
+                walls_floors_and_ceilings=[
+                    WallFloorOrCeiling(
+                        material_id=wall.id,
+                        area=10.0,
+                        air_or_ground_contact=AirOrGround.GROUND,
+                        doors_and_windows=[
+                            DoorOrWindow(material_id=window.id, area=2.0),
+                            DoorOrWindow(material_id=door.id, area=1.0),
+                        ],
+                    )
+                ]
+            )
+        ]
+
+        result = calculate_heat_loss_by_material_type(
+            design_outdoor_temperature=-3.0,
+            design_indoor_temperature=19.0,
+            design_ground_temperature=10.0,
+        )
+
+        assert result == {
+            MaterialType.WALL: pytest.approx(7.0 * 9.0 * wall.u_value),
+            MaterialType.WINDOW: pytest.approx(9.0 * 1.5 * 2.0),
+            MaterialType.DOOR: pytest.approx(9.0 * 2.5 * 1.0),
+        }

@@ -1,6 +1,8 @@
-from materials import Material, MaterialType
-import streamlit as st
 from uuid import UUID
+
+import streamlit as st
+
+from materials import Material, MaterialType
 
 
 def materials_ui():
@@ -11,7 +13,7 @@ def materials_ui():
         st.session_state.materials = [
             _material
             for _material in st.session_state.materials
-            if not _material.id == material_id
+            if _material.id != material_id
         ]
 
     with st.expander("Materials", expanded=False):

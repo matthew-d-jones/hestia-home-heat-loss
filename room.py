@@ -17,7 +17,7 @@ class DoorOrWindow:
 
 
 @dataclass
-class WallFloorOrCeiling:  # TODO "External component"?
+class WallFloorOrCeiling:
     material_id: UUID
     name: str = "New wall, floor or ceiling"
     area: float = 0  # m^2

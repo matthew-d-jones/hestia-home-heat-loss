@@ -6,6 +6,59 @@ import pandas as pd
 from materials_swapper import get_material_by_name
 from materials import Material
 
+RECOMMENDED_ACPH_VALUES = pd.DataFrame(
+    {
+        "Built before 2000": [
+            "1.5",
+            "1.5",
+            "2.0",
+            "3.0",
+            "2.0",
+            "1.0",
+            "3.0",
+            "2.0",
+            "1.5",
+            "1.0",
+        ],
+        "Built between 2000 and 2006": [
+            "1.0",
+            "1.0",
+            "1.5",
+            "2.0",
+            "1.0",
+            "1.0",
+            "1.5",
+            "1.5",
+            "1.5",
+            "0.5",
+        ],
+        "Built after 2006": [
+            "0.5",
+            "0.5",
+            "0.5",
+            "0.5",
+            "0.5",
+            "0.5",
+            "0.5",
+            "1.5",
+            "0.5",
+            "0.5",
+        ],
+    },
+    index=[
+        "Living Room",
+        "Dining Room",
+        "Kitchen",
+        "Utility Room",
+        "Hall/Landing",
+        "Bedroom",
+        "Bathroom",
+        "Cloakroom WC",
+        "Study",
+        "Store Room",
+    ],
+)
+
 
 def rooms_ui() -> None:
     def _add_room() -> None:
@@ -60,60 +113,8 @@ def room_ui(index: int) -> None:
             step=0.5,
         )
     with col2:
-        recommended_acph_values = pd.DataFrame(
-            {
-                "Built before 2000": [
-                    "1.5",
-                    "1.5",
-                    "2.0",
-                    "3.0",
-                    "2.0",
-                    "1.0",
-                    "3.0",
-                    "2.0",
-                    "1.5",
-                    "1.0",
-                ],
-                "Built between 2000 and 2006": [
-                    "1.0",
-                    "1.0",
-                    "1.5",
-                    "2.0",
-                    "1.0",
-                    "1.0",
-                    "1.5",
-                    "1.5",
-                    "1.5",
-                    "0.5",
-                ],
-                "Built after 2006": [
-                    "0.5",
-                    "0.5",
-                    "0.5",
-                    "0.5",
-                    "0.5",
-                    "0.5",
-                    "0.5",
-                    "1.5",
-                    "0.5",
-                    "0.5",
-                ],
-            },
-            index=[
-                "Living Room",
-                "Dining Room",
-                "Kitchen",
-                "Utility Room",
-                "Hall/Landing",
-                "Bedroom",
-                "Bathroom",
-                "Cloakroom WC",
-                "Study",
-                "Store Room",
-            ],
-        )
         st.text("Recommended Air Change Rates:")
-        st.table(recommended_acph_values)
+        st.table(RECOMMENDED_ACPH_VALUES)
 
     def _add_wall_floor_or_ceiling() -> None:
         st.session_state.rooms[index].walls_floors_and_ceilings.append(

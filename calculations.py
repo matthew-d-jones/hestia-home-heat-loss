@@ -2,8 +2,8 @@ from uuid import UUID
 
 import streamlit as st
 
-from materials import Material
-from room import DoorOrWindow
+from materials import Material, MaterialType
+from room import DoorOrWindow, WallFloorOrCeiling
 
 
 def _get_material(material_id: UUID) -> Material:
@@ -19,6 +19,57 @@ def _calculate_heat_loss_for_door_or_window(
 ) -> float:
     material = _get_material(door_or_window.material_id)
     return delta_t_air * material.u_value * door_or_window.area  # Watts
+
+
+def _calculate_surface_heat_loss_by_material_type(
+    surface: WallFloorOrCeiling, delta_t: float
+) -> tuple[float, dict[MaterialType, float]]:
+    door_and_window_area = sum(
+        door_or_window.area for door_or_window in surface.doors_and_windows
+    )
+    area = surface.area - door_and_window_area
+    material = _get_material(surface.material_id)
+    surface_heat_loss = delta_t * material.u_value * area
+    heat_loss_by_material_type = {material.type: surface_heat_loss}
+
+    heat_loss_from_doors_and_windows = 0.0
+    for door_or_window in surface.doors_and_windows:
+        material = _get_material(door_or_window.material_id)
+        heat_loss = _calculate_heat_loss_for_door_or_window(door_or_window, delta_t)
+        heat_loss_from_doors_and_windows += heat_loss
+        heat_loss_by_material_type[material.type] = (
+            heat_loss_by_material_type.get(material.type, 0.0) + heat_loss
+        )
+
+    return (
+        surface_heat_loss + heat_loss_from_doors_and_windows,
+        heat_loss_by_material_type,
+    )
+
+
+def calculate_heat_loss_by_material_type(
+    design_outdoor_temperature: float,
+    design_indoor_temperature: float,
+    design_ground_temperature: float,
+) -> dict[MaterialType, float]:
+    delta_t_air = design_indoor_temperature - design_outdoor_temperature
+    delta_t_ground = design_indoor_temperature - design_ground_temperature
+    heat_loss_by_material_type: dict[MaterialType, float] = {}
+
+    for room in st.session_state.rooms:
+        for surface in room.walls_floors_and_ceilings:
+            delta_t = (
+                delta_t_ground if surface.is_in_contact_with_ground else delta_t_air
+            )
+            _, surface_heat_loss_by_material_type = (
+                _calculate_surface_heat_loss_by_material_type(surface, delta_t)
+            )
+            for material_type, heat_loss in surface_heat_loss_by_material_type.items():
+                heat_loss_by_material_type[material_type] = (
+                    heat_loss_by_material_type.get(material_type, 0.0) + heat_loss
+                )
+
+    return heat_loss_by_material_type
 
 
 def calculate_heat_loss(
@@ -42,22 +93,10 @@ def calculate_heat_loss(
                 delta_t = delta_t_ground
             else:
                 delta_t = delta_t_air
-            door_and_window_area = sum(
-                [
-                    door_or_window.area
-                    for door_or_window in wall_floor_or_ceiling.doors_and_windows
-                ]
+            surface_heat_loss, _ = _calculate_surface_heat_loss_by_material_type(
+                wall_floor_or_ceiling, delta_t
             )
-            area = wall_floor_or_ceiling.area - door_and_window_area
-            material = _get_material(wall_floor_or_ceiling.material_id)
-            heat_loss = delta_t * material.u_value * area  # Watts
-            heat_loss_from_doors_and_windows = sum(
-                [
-                    _calculate_heat_loss_for_door_or_window(door_or_window, delta_t)
-                    for door_or_window in wall_floor_or_ceiling.doors_and_windows
-                ]
-            )
-            heat_loss_by_conduction += heat_loss + heat_loss_from_doors_and_windows
+            heat_loss_by_conduction += surface_heat_loss
         conduction_heat_loss_by_room.append(heat_loss_by_conduction)
     conduction_heat_loss = sum(conduction_heat_loss_by_room)
 

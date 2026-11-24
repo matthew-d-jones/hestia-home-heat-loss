@@ -1,12 +1,13 @@
-import streamlit as st
 import plotly.graph_objects as go
+import streamlit as st
 
-from calculations import calculate_heat_loss
-from materials_interface import materials_ui
-from rooms_interface import rooms_ui
+from calculations import calculate_heat_loss, calculate_heat_loss_by_material_type
 from initial_data import initialise_data
+from materials import MaterialType
+from materials_interface import materials_ui
 from materials_swapper import material_swapper_ui
-from save_and_load import save_session_state, load_session_state
+from rooms_interface import rooms_ui
+from save_and_load import load_session_state, save_session_state
 
 
 def main_ui():
@@ -48,9 +49,17 @@ def main_ui():
                 design_ground_temperature,
             )
         )
+        heat_loss_by_material_type = calculate_heat_loss_by_material_type(
+            design_outdoor_temperature,
+            design_indoor_temperature,
+            design_ground_temperature,
+        )
         st.markdown(f"Total heat loss: {heat_loss:.2f} W")
         _display_pie_charts(
-            air_change_heat_loss, conduction_heat_loss, heat_loss_by_room
+            air_change_heat_loss,
+            conduction_heat_loss,
+            heat_loss_by_room,
+            heat_loss_by_material_type,
         )
 
 
@@ -58,6 +67,7 @@ def _display_pie_charts(
     air_change_heat_loss: float,
     conduction_heat_loss: float,
     heat_loss_by_room: list[float],
+    heat_loss_by_material_type: dict[MaterialType, float],
 ) -> None:
     fig = go.Figure(
         data=[
@@ -79,6 +89,24 @@ def _display_pie_charts(
         ]
     )
     st.plotly_chart(fig2, theme="streamlit", width="stretch")
+    st.text("Conductive heat loss by surface type:")
+    positive_heat_loss_by_material_type = {
+        material_type.value: heat_loss
+        for material_type, heat_loss in heat_loss_by_material_type.items()
+        if heat_loss > 0
+    }
+    if positive_heat_loss_by_material_type:
+        fig3 = go.Figure(
+            data=[
+                go.Pie(
+                    labels=list(positive_heat_loss_by_material_type),
+                    values=list(positive_heat_loss_by_material_type.values()),
+                )
+            ]
+        )
+        st.plotly_chart(fig3, theme="streamlit", width="stretch")
+    else:
+        st.info("No positive heat loss by material type to display.")
 
 
 main_ui()

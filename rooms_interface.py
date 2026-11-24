@@ -5,7 +5,7 @@ import streamlit as st
 
 from materials import Material
 from materials_swapper import get_material_by_name
-from room import Room, WallFloorOrCeiling
+from room import AirOrGround, Room, WallFloorOrCeiling
 
 RECOMMENDED_ACPH_VALUES = pd.DataFrame(
     {
@@ -186,9 +186,12 @@ def surface_ui(room_index: int, surface_index: int) -> None:
 
     st.session_state.rooms[room_index].walls_floors_and_ceilings[
         surface_index
-    ].is_in_contact_with_ground = st.checkbox(
-        label="Tick if the external surface of this wall, floor or ceiling is in contact with the ground rather than air",
-        key=f"{current_surface.id}_ground_contact",
+    ].air_or_ground_contact = st.selectbox(
+        label="External surface contact",
+        options=list(AirOrGround),
+        index=list(AirOrGround).index(current_surface.air_or_ground_contact),
+        format_func=lambda contact: contact.value.title(),
+        key=f"{current_surface.id}_air_or_ground_contact",
     )
 
     select_material_ui(current_surface, room_index, surface_index)

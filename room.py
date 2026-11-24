@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
-
-from uuid import UUID, uuid4
 from enum import StrEnum, auto
+from uuid import UUID, uuid4
 
 
 class AirOrGround(StrEnum):
@@ -24,7 +23,6 @@ class WallFloorOrCeiling:
     doors_and_windows: list[DoorOrWindow] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)
     air_or_ground_contact: AirOrGround = AirOrGround.AIR
-    is_in_contact_with_ground: bool = False  # If False, assume in contact with air
 
 
 @dataclass

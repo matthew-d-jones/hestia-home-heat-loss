@@ -10,7 +10,7 @@ from calculations import (
     calculate_heat_loss_by_material_type,
 )
 from materials import Material, MaterialType
-from room import DoorOrWindow, Room, WallFloorOrCeiling
+from room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
 
 
 @pytest.fixture
@@ -46,7 +46,7 @@ def sample_surface(sample_materials, sample_door_or_window):
     return WallFloorOrCeiling(
         material_id=sample_materials[0].id,  # Brick Wall
         area=20.0,  # 20 square meters
-        is_in_contact_with_ground=False,
+        air_or_ground_contact=AirOrGround.AIR,
         doors_and_windows=[sample_door_or_window],
     )
 
@@ -248,7 +248,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=30.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -296,7 +296,7 @@ class TestCalculateHeatLoss:
         floor = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=True,
+            air_or_ground_contact=AirOrGround.GROUND,
             doors_and_windows=[],
         )
 
@@ -339,14 +339,14 @@ class TestCalculateHeatLoss:
         floor = WallFloorOrCeiling(
             material_id=floor_material.id,
             area=20.0,
-            is_in_contact_with_ground=True,
+            air_or_ground_contact=AirOrGround.GROUND,
             doors_and_windows=[],
         )
 
         wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,  # Brick Wall, u_value=2.0
             area=15.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -387,7 +387,7 @@ class TestCalculateHeatLoss:
         wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[window],
         )
 
@@ -426,14 +426,14 @@ class TestCalculateHeatLoss:
         surface1 = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
         surface2 = WallFloorOrCeiling(
             material_id=sample_materials[1].id,
             area=15.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -476,7 +476,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -513,7 +513,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=10.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -553,7 +553,7 @@ class TestCalculateHeatLoss:
         wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=25.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[window1, window2, door],
         )
 
@@ -595,21 +595,21 @@ class TestCalculateHeatLoss:
         north_wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
         south_wall = WallFloorOrCeiling(
             material_id=sample_materials[1].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
         floor = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=30.0,
-            is_in_contact_with_ground=True,
+            air_or_ground_contact=AirOrGround.GROUND,
             doors_and_windows=[],
         )
 
@@ -648,7 +648,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -682,7 +682,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -718,7 +718,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -751,7 +751,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=0.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -788,7 +788,7 @@ class TestCalculateHeatLoss:
         wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[window],
         )
 
@@ -827,7 +827,7 @@ class TestCalculateHeatLoss:
         wall = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[window],
         )
 
@@ -865,7 +865,7 @@ class TestCalculateHeatLoss:
         surface = WallFloorOrCeiling(
             material_id=sample_materials[0].id,
             area=20.0,
-            is_in_contact_with_ground=False,
+            air_or_ground_contact=AirOrGround.AIR,
             doors_and_windows=[],
         )
 
@@ -905,7 +905,7 @@ class TestCalculateHeatLoss:
             surface = WallFloorOrCeiling(
                 material_id=sample_materials[0].id,
                 area=15.0,
-                is_in_contact_with_ground=False,
+                air_or_ground_contact=AirOrGround.AIR,
                 doors_and_windows=[],
             )
 
@@ -951,7 +951,7 @@ class TestCalculateHeatLossByMaterialType:
                     WallFloorOrCeiling(
                         material_id=wall.id,
                         area=10.0,
-                        is_in_contact_with_ground=True,
+                        air_or_ground_contact=AirOrGround.GROUND,
                         doors_and_windows=[
                             DoorOrWindow(material_id=window.id, area=2.0),
                             DoorOrWindow(material_id=door.id, area=1.0),

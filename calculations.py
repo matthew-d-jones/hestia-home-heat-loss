@@ -3,7 +3,7 @@ from uuid import UUID
 import streamlit as st
 
 from materials import Material, MaterialType
-from room import DoorOrWindow, WallFloorOrCeiling
+from room import AirOrGround, DoorOrWindow, WallFloorOrCeiling
 
 
 def _get_material(material_id: UUID) -> Material:
@@ -59,7 +59,9 @@ def calculate_heat_loss_by_material_type(
     for room in st.session_state.rooms:
         for surface in room.walls_floors_and_ceilings:
             delta_t = (
-                delta_t_ground if surface.is_in_contact_with_ground else delta_t_air
+                delta_t_ground
+                if surface.air_or_ground_contact is AirOrGround.GROUND
+                else delta_t_air
             )
             _, surface_heat_loss_by_material_type = (
                 _calculate_surface_heat_loss_by_material_type(surface, delta_t)
@@ -89,7 +91,7 @@ def calculate_heat_loss(
     for room in st.session_state.rooms:
         heat_loss_by_conduction = 0
         for wall_floor_or_ceiling in room.walls_floors_and_ceilings:
-            if wall_floor_or_ceiling.is_in_contact_with_ground:
+            if wall_floor_or_ceiling.air_or_ground_contact is AirOrGround.GROUND:
                 delta_t = delta_t_ground
             else:
                 delta_t = delta_t_air

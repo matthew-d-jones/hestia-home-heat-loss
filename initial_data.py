@@ -1,7 +1,9 @@
-import streamlit as st
-from room import Room, WallFloorOrCeiling, DoorOrWindow
-from materials import Material, MaterialType
 from enum import StrEnum, auto
+
+import streamlit as st
+
+from materials import Material, MaterialType
+from room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
 
 
 class Building(StrEnum):
@@ -213,7 +215,7 @@ def initialise_data():
                             material_id=solid_floor.id,
                             name="floor",
                             area=2.2 * 5.2,
-                            is_in_contact_with_ground=True,
+                            air_or_ground_contact=AirOrGround.GROUND,
                         ),
                         WallFloorOrCeiling(
                             material_id=cavity_wall.id,

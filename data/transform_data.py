@@ -1,7 +1,8 @@
-from pathlib import Path
 import json
-import pandas as pd
 from datetime import datetime
+from pathlib import Path
+
+import pandas as pd
 from tqdm import tqdm
 
 temperature_data = pd.DataFrame(columns=["timestamp", "temperature"])

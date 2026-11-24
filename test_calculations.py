@@ -310,9 +310,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -360,9 +360,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -401,9 +401,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -456,8 +456,8 @@ class TestCalculateHeatLoss:
         (
             total_heat_loss,
             heat_loss_by_room,
-            air_change_heat_loss,
-            conduction_heat_loss,
+            _air_change_heat_loss,
+            _conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
             design_indoor_temperature=19.0,
@@ -528,7 +528,7 @@ class TestCalculateHeatLoss:
 
         (
             total_heat_loss,
-            heat_loss_by_room,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -567,9 +567,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -623,9 +623,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -663,7 +663,7 @@ class TestCalculateHeatLoss:
 
         (
             total_heat_loss,
-            heat_loss_by_room,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -696,8 +696,8 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
+            _total_heat_loss,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -732,8 +732,8 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
+            _total_heat_loss,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -765,8 +765,8 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
+            _total_heat_loss,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
@@ -802,9 +802,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -841,9 +841,9 @@ class TestCalculateHeatLoss:
         mock_streamlit.rooms = [room]
 
         (
-            total_heat_loss,
-            heat_loss_by_room,
-            air_change_heat_loss,
+            _total_heat_loss,
+            _heat_loss_by_room,
+            _air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(
             design_outdoor_temperature=-3.0,
@@ -880,7 +880,7 @@ class TestCalculateHeatLoss:
 
         (
             total_heat_loss,
-            heat_loss_by_room,
+            _heat_loss_by_room,
             air_change_heat_loss,
             conduction_heat_loss,
         ) = calculate_heat_loss(

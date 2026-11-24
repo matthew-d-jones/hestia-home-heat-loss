@@ -187,7 +187,9 @@ def initialise_data():
                             name="side wall",
                             area=2.87 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
-                                DoorOrWindow(material_id=composite_door.id, area=0.86 * 2.1)
+                                DoorOrWindow(
+                                    material_id=composite_door.id, area=0.86 * 2.1
+                                )
                             ],
                         ),
                         WallFloorOrCeiling(

@@ -18,6 +18,7 @@ def _swap_material(old_material_name: str, new_material_name: str):
         for surface in room.walls_floors_and_ceilings:
             if surface.material_id == old_material.id:
                 surface.material_id = new_material.id
+                st.session_state[f"{surface.id}_material_select"] = new_material_name
                 swap_count += 1
             for door_or_window in surface.doors_and_windows:
                 if door_or_window.material_id == old_material.id:
@@ -55,13 +56,12 @@ def material_swapper_ui():
         if old_material == new_material:
             st.warning("Please select two different materials to swap.")
 
-        if st.button(
+        st.button(
             label="Swap",
             on_click=_swap_material,
             args=(old_material, new_material),
             disabled=(old_material == new_material),
-        ):
-            st.rerun()
+        )
 
         # Display result of last swap operation
         if "last_swap_result" in st.session_state:

@@ -328,10 +328,16 @@ class TestCalculateHeatLoss:
 
     def test_mixed_ground_and_air_surfaces(self, mock_streamlit, sample_materials):
         """Should correctly handle both ground and air contact surfaces"""
-        mock_streamlit.materials = sample_materials
+        floor_material = Material(
+            id=uuid4(),
+            name="Floor",
+            type=MaterialType.SOLID_FLOOR,
+            u_value=1.0,
+        )
+        mock_streamlit.materials = [*sample_materials, floor_material]
 
         floor = WallFloorOrCeiling(
-            material_id=sample_materials[4].id,  # Floor, u_value=1.0
+            material_id=floor_material.id,
             area=20.0,
             is_in_contact_with_ground=True,
             doors_and_windows=[],

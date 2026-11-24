@@ -1,10 +1,11 @@
+from uuid import UUID
+
+import pandas as pd
 import streamlit as st
 
-from room import Room, WallFloorOrCeiling
-from uuid import UUID
-import pandas as pd
-from materials_swapper import get_material_by_name
 from materials import Material
+from materials_swapper import get_material_by_name
+from room import Room, WallFloorOrCeiling
 
 RECOMMENDED_ACPH_VALUES = pd.DataFrame(
     {
@@ -79,7 +80,7 @@ def rooms_ui() -> None:
 
 def _delete_room(room_id: UUID) -> None:
     st.session_state.rooms = [
-        _room for _room in st.session_state.rooms if not _room.id == room_id
+        _room for _room in st.session_state.rooms if _room.id != room_id
     ]
 
 
@@ -149,7 +150,7 @@ def _delete_surface(room_index: int, surface_id: UUID) -> None:
     st.session_state.rooms[room_index].walls_floors_and_ceilings = [
         _surface
         for _surface in st.session_state.rooms[room_index].walls_floors_and_ceilings
-        if not _surface.id == surface_id
+        if _surface.id != surface_id
     ]
 
 

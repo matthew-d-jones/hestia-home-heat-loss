@@ -35,6 +35,11 @@ def initialise_data():
             type=MaterialType.SUSPENDED_FLOOR,
             u_value=0.9,  # assuming roughly perimeter/area = 1.0 from https://www.gov.scot/binaries/content/documents/govscot/publications/advice-and-guidance/2020/02/tables-of-u-values-and-thermal-conductivity/documents/6-c---u-values-of-ground-floors-and-basements/6-c---u-values-of-ground-floors-and-basements/govscot%3Adocument/6.C%2B-%2BU-values%2Bof%2Bground%2Bfloors%2Band%2Bbasements%2B%2B.pdf
         )
+        insulated_suspended_floor = Material(
+            name="Insulated Suspended Floor, 100mm rockwool",
+            type=MaterialType.SUSPENDED_FLOOR,
+            u_value=0.3,
+        )
         solid_wood_door = Material(
             name="Solid Timber Door", type=MaterialType.DOOR, u_value=3.0
         )
@@ -71,6 +76,7 @@ def initialise_data():
         )
         st.session_state.materials = [
             insulated_slab_floor,
+            insulated_suspended_floor,
             roof_panel,
             opentherm_120_wall,
             solid_wall,
@@ -457,12 +463,12 @@ def initialise_data():
                     air_changes_per_hour=1.5,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
-                            material_id=suspended_floor.id,
+                            material_id=insulated_suspended_floor.id,
                             name="floor",
                             area=3.0 * 6.0,
                         ),
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="side wall",
                             area=2.87 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
@@ -472,12 +478,12 @@ def initialise_data():
                             ],
                         ),
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="back wall left",
                             area=0.4 * SINGLE_STORY_HEIGHT,
                         ),
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="back wall right",
                             area=0.4 * SINGLE_STORY_HEIGHT,
                         ),
@@ -510,7 +516,7 @@ def initialise_data():
                             area=5.2 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
                                 DoorOrWindow(
-                                    material_id=wood_double_glazed_door.id,
+                                    material_id=composite_door.id,  # actually aluminium bifold
                                     area=3.0 * 2.1,
                                 )
                             ],
@@ -536,12 +542,12 @@ def initialise_data():
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
-                            material_id=suspended_floor.id,
+                            material_id=insulated_suspended_floor.id,
                             name="floor",
                             area=4.03 * 4.0,
                         ),
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="front wall",
                             area=4.0 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
@@ -563,12 +569,12 @@ def initialise_data():
                             area=2.65 * 2.5,
                         ),
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="side wall",
                             area=2.5 * SINGLE_STORY_HEIGHT,
                         ),
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="back wall",
                             area=2.65 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
@@ -585,12 +591,12 @@ def initialise_data():
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
-                            material_id=suspended_floor.id,
+                            material_id=insulated_suspended_floor.id,
                             name="floor",
                             area=4.43 * 2.0,
                         ),
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="side wall",
                             area=4.43 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
@@ -600,7 +606,7 @@ def initialise_data():
                             ],
                         ),
                         WallFloorOrCeiling(  # we ignore porch for now
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="front wall",
                             area=2.0 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
@@ -622,7 +628,7 @@ def initialise_data():
                             area=2.05 * 1.94,
                         ),
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="side wall",
                             area=2.05 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
@@ -639,12 +645,12 @@ def initialise_data():
                     air_changes_per_hour=1.5,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
-                            material_id=suspended_floor.id,
+                            material_id=insulated_suspended_floor.id,
                             name="floor",
                             area=1.0 * 1.0,
                         ),
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="side wall",
                             area=1.0 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
@@ -661,7 +667,7 @@ def initialise_data():
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="front wall",
                             area=4.0 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
@@ -683,12 +689,12 @@ def initialise_data():
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="side wall",
                             area=2.28 * SINGLE_STORY_HEIGHT,
                         ),
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="front wall",
                             area=1.94 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[
@@ -710,7 +716,7 @@ def initialise_data():
                     air_changes_per_hour=1.0,
                     walls_floors_and_ceilings=[
                         WallFloorOrCeiling(
-                            material_id=solid_wall.id,
+                            material_id=opentherm_120_wall.id,
                             name="back wall",
                             area=3.35 * SINGLE_STORY_HEIGHT,
                             doors_and_windows=[

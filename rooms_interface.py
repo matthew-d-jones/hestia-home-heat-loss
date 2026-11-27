@@ -3,9 +3,9 @@ from uuid import UUID
 import pandas as pd
 import streamlit as st
 
-from materials import Material
+from materials import Material, MaterialType
 from materials_swapper import get_material_by_name
-from room import AirOrGround, Room, WallFloorOrCeiling
+from room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
 
 RECOMMENDED_ACPH_VALUES = pd.DataFrame(
     {
@@ -142,9 +142,6 @@ def room_ui(index: int) -> None:
                 on_click=_add_wall_floor_or_ceiling,
             )
 
-        # doors
-        # windows
-
 
 def _delete_surface(room_index: int, surface_id: UUID) -> None:
     st.session_state.rooms[room_index].walls_floors_and_ceilings = [
@@ -199,42 +196,133 @@ def surface_ui(room_index: int, surface_index: int) -> None:
     doors_and_windows_ui(room_index, surface_index)
 
 
-def doors_and_windows_ui(room_index, surface_index) -> None:
-    def _delete_door_or_window(door_or_window_id: UUID) -> None:
-        pass
+def doors_and_windows_ui(room_index: int, surface_index: int) -> None:
+    surface = st.session_state.rooms[room_index].walls_floors_and_ceilings[
+        surface_index
+    ]
+    opening_materials = [
+        material
+        for material in st.session_state.materials
+        if material.type in (MaterialType.DOOR, MaterialType.WINDOW)
+    ]
+    material_names_by_id = {
+        material.id: material.name for material in st.session_state.materials
+    }
 
     with st.expander("Doors and Windows", expanded=True):
-        area_col, material_col, delete_col = st.columns(3)
-        with area_col:
-            st.text("Area (m^3)")
-        with material_col:
-            st.text("Material")
-        with delete_col:
-            st.text("|")
-        for door_or_window in (
-            st.session_state.rooms[room_index]
-            .walls_floors_and_ceilings[surface_index]
-            .doors_and_windows
-        ):
+        if not opening_materials:
+            st.info("Add a material with type Door or Window to manage openings.")
+
+        for door_or_window in surface.doors_and_windows:
+            area_col, material_col, delete_col = st.columns(
+                (1, 2, 1), vertical_alignment="bottom"
+            )
             with area_col:
-                st.number_input(
-                    label_visibility="collapsed",
-                    label="Area",
+                door_or_window.area = st.number_input(
+                    label="Area (m²)",
                     key=f"{door_or_window.id}_area_edit",
                     value=door_or_window.area,
                     format="%0.2f",
                     step=0.01,
                 )
             with material_col:
-                st.text("SELECT MATERIAL")
+                material_options = [material.id for material in opening_materials]
+                if door_or_window.material_id not in material_options:
+                    material_options.append(door_or_window.material_id)
+                st.selectbox(
+                    label="Material",
+                    options=material_options,
+                    index=material_options.index(door_or_window.material_id),
+                    format_func=lambda material_id: material_names_by_id.get(
+                        material_id, "Unknown material"
+                    ),
+                    key=f"{door_or_window.id}_material_select",
+                    on_change=_set_door_or_window_material,
+                    args=(door_or_window.id,),
+                )
             with delete_col:
                 st.button(
                     key=f"delete_{door_or_window.id}",
                     label="Delete",
                     type="primary",
                     on_click=_delete_door_or_window,
-                    args=(door_or_window.id,),
+                    args=(surface.id, door_or_window.id),
                 )
+
+        st.button(
+            label="Add door or window",
+            key=f"{surface.id}_add_door_or_window",
+            on_click=_add_door_or_window,
+            args=(surface.id, opening_materials[0].id if opening_materials else None),
+            disabled=not opening_materials,
+        )
+
+
+def _get_surface_by_id(surface_id: UUID) -> WallFloorOrCeiling:
+    for room in st.session_state.rooms:
+        for surface in room.walls_floors_and_ceilings:
+            if surface.id == surface_id:
+                return surface
+    raise ValueError(f"No surface found with ID {surface_id}")
+
+
+def _get_door_or_window_by_id(door_or_window_id: UUID) -> DoorOrWindow:
+    for room in st.session_state.rooms:
+        for surface in room.walls_floors_and_ceilings:
+            for door_or_window in surface.doors_and_windows:
+                if door_or_window.id == door_or_window_id:
+                    return door_or_window
+    raise ValueError(f"No door or window found with ID {door_or_window_id}")
+
+
+def _add_door_or_window(surface_id: UUID, material_id: UUID | None) -> None:
+    if material_id is None:
+        raise ValueError("A door or window material must be selected")
+    material = next(
+        (
+            material
+            for material in st.session_state.materials
+            if material.id == material_id
+        ),
+        None,
+    )
+    if material is None or material.type not in (
+        MaterialType.DOOR,
+        MaterialType.WINDOW,
+    ):
+        raise ValueError(f"Invalid door or window material ID {material_id}")
+
+    _get_surface_by_id(surface_id).doors_and_windows.append(
+        DoorOrWindow(material_id=material_id, area=0.0)
+    )
+
+
+def _set_door_or_window_material(door_or_window_id: UUID) -> None:
+    door_or_window = _get_door_or_window_by_id(door_or_window_id)
+    material_id = st.session_state[f"{door_or_window_id}_material_select"]
+    material = next(
+        (
+            material
+            for material in st.session_state.materials
+            if material.id == material_id
+        ),
+        None,
+    )
+    if material is None or material.type not in (
+        MaterialType.DOOR,
+        MaterialType.WINDOW,
+    ):
+        raise ValueError(f"Invalid door or window material ID {material_id}")
+    door_or_window.material_id = material_id
+
+
+def _delete_door_or_window(surface_id: UUID, door_or_window_id: UUID) -> None:
+    surface = _get_surface_by_id(surface_id)
+    surface.doors_and_windows = [
+        door_or_window
+        for door_or_window in surface.doors_and_windows
+        if door_or_window.id != door_or_window_id
+    ]
 
 
 def select_material_ui(

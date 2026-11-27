@@ -24,6 +24,9 @@ def _swap_material(old_material_name: str, new_material_name: str):
             for door_or_window in surface.doors_and_windows:
                 if door_or_window.material_id == old_material.id:
                     door_or_window.material_id = new_material.id
+                    st.session_state[f"{door_or_window.id}_material_select"] = (
+                        new_material.id
+                    )
                     swap_count += 1
 
     # Store swap result in session state to display after rerun

@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import call, patch
 from uuid import uuid4
 
 from materials import Material
@@ -24,9 +24,10 @@ def test_swap_updates_material_ids_and_surface_widget_state():
 
     assert surface.material_id == new_material.id
     assert window.material_id == new_material.id
-    session_state.__setitem__.assert_called_once_with(
-        f"{surface.id}_material_select", "New"
-    )
+    assert session_state.__setitem__.call_args_list == [
+        call(f"{surface.id}_material_select", "New"),
+        call(f"{window.id}_material_select", new_material.id),
+    ]
     assert (
         session_state.last_swap_result == "Swapped 2 occurrence(s) of 'Old' with 'New'"
     )

@@ -142,6 +142,7 @@ def room_ui(index: int) -> None:
                 on_click=_add_wall_floor_or_ceiling,
             )
 
+
 def _delete_surface(room_index: int, surface_id: UUID) -> None:
     st.session_state.rooms[room_index].walls_floors_and_ceilings = [
         _surface
@@ -210,9 +211,7 @@ def doors_and_windows_ui(room_index: int, surface_index: int) -> None:
 
     with st.expander("Doors and Windows", expanded=True):
         if not opening_materials:
-            st.info(
-                "Add a material with type Door or Window to manage openings."
-            )
+            st.info("Add a material with type Door or Window to manage openings.")
 
         for door_or_window in surface.doors_and_windows:
             area_col, material_col, delete_col = st.columns(

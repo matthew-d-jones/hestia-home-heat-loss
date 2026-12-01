@@ -47,6 +47,10 @@ def test_recording_improvements_uses_previous_record_as_baseline(monkeypatch):
     assert first.heat_loss_before == 726.0
     assert first.heat_loss_after == 759.0
     assert first.heat_loss_change == 33.0
+    assert first.heat_loss_breakdown is not None
+    assert first.heat_loss_breakdown.heat_loss_by_room == [("Living room", 759.0)]
+    assert first.heat_loss_breakdown.air_change_heat_loss == 759.0
+    assert first.heat_loss_breakdown.conduction_heat_loss == 0.0
     assert any("Design outdoor temperature" in change for change in first.changes)
 
     state.rooms[0].volume = 200.0

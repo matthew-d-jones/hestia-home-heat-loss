@@ -1,5 +1,6 @@
 import streamlit as st
 
+from heat_loss_charts import display_heat_loss_pie_charts
 from home_improvements import ensure_home_improvements_initialized
 from initial_data import initialise_data
 
@@ -15,7 +16,7 @@ if not home_improvements:
         "them from the Configuration page."
     )
 else:
-    for improvement in reversed(home_improvements):
+    for index, improvement in enumerate(reversed(home_improvements)):
         with st.container(border=True):
             st.subheader(improvement.name)
             st.caption(
@@ -33,6 +34,29 @@ else:
                 delta_color="inverse",
             )
 
-            st.markdown("**Configuration changes**")
-            for change in improvement.changes:
-                st.write(change)
+            heat_loss_breakdown = getattr(improvement, "heat_loss_breakdown", None)
+            if heat_loss_breakdown is None:
+                st.info(
+                    "Heat loss charts are not available for this saved improvement."
+                )
+            else:
+                display_heat_loss_pie_charts(
+                    key_prefix=f"home_improvement_{index}",
+                    room_names=[
+                        room_name
+                        for room_name, _ in heat_loss_breakdown.heat_loss_by_room
+                    ],
+                    heat_loss_by_room=[
+                        heat_loss
+                        for _, heat_loss in heat_loss_breakdown.heat_loss_by_room
+                    ],
+                    air_change_heat_loss=heat_loss_breakdown.air_change_heat_loss,
+                    conduction_heat_loss=heat_loss_breakdown.conduction_heat_loss,
+                    heat_loss_by_material_type=(
+                        heat_loss_breakdown.heat_loss_by_material_type
+                    ),
+                )
+
+            with st.expander("Configuration changes", expanded=False):
+                for change in improvement.changes:
+                    st.write(change)

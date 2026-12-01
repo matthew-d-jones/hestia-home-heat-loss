@@ -5,8 +5,8 @@ from uuid import UUID
 
 import streamlit as st
 
-from calculations import calculate_heat_loss
-from materials import Material
+from calculations import calculate_heat_loss, calculate_heat_loss_by_material_type
+from materials import Material, MaterialType
 from room import DoorOrWindow, Room, WallFloorOrCeiling
 
 DESIGN_TEMPERATURE_DEFAULTS = {
@@ -26,12 +26,21 @@ class ConfigurationSnapshot:
 
 
 @dataclass
+class HeatLossBreakdown:
+    heat_loss_by_room: list[tuple[str, float]]
+    air_change_heat_loss: float
+    conduction_heat_loss: float
+    heat_loss_by_material_type: dict[MaterialType, float]
+
+
+@dataclass
 class HomeImprovement:
     name: str
     recorded_at: datetime
     changes: list[str]
     heat_loss_before: float
     heat_loss_after: float
+    heat_loss_breakdown: HeatLossBreakdown | None = None
 
     @property
     def heat_loss_change(self) -> float:
@@ -56,6 +65,35 @@ def _current_heat_loss() -> float:
     )[0]
 
 
+def _current_heat_loss_breakdown() -> tuple[float, HeatLossBreakdown]:
+    design_temperatures = (
+        st.session_state.design_outdoor_temperature,
+        st.session_state.design_indoor_temperature,
+        st.session_state.design_ground_temperature,
+    )
+    (
+        heat_loss,
+        heat_loss_by_room,
+        air_change_heat_loss,
+        conduction_heat_loss,
+    ) = calculate_heat_loss(*design_temperatures)
+    heat_loss_by_material_type = calculate_heat_loss_by_material_type(
+        *design_temperatures
+    )
+
+    return heat_loss, HeatLossBreakdown(
+        heat_loss_by_room=[
+            (room.name, room_heat_loss)
+            for room, room_heat_loss in zip(
+                st.session_state.rooms, heat_loss_by_room, strict=True
+            )
+        ],
+        air_change_heat_loss=air_change_heat_loss,
+        conduction_heat_loss=conduction_heat_loss,
+        heat_loss_by_material_type=heat_loss_by_material_type,
+    )
+
+
 def ensure_home_improvements_initialized() -> None:
     for key, default_value in DESIGN_TEMPERATURE_DEFAULTS.items():
         if key not in st.session_state:
@@ -78,7 +116,7 @@ def record_home_improvement(name: str) -> bool:
     if not changes:
         return False
 
-    heat_loss_after = _current_heat_loss()
+    heat_loss_after, heat_loss_breakdown = _current_heat_loss_breakdown()
     st.session_state.home_improvements.append(
         HomeImprovement(
             name=name,
@@ -86,6 +124,7 @@ def record_home_improvement(name: str) -> bool:
             changes=changes,
             heat_loss_before=heat_loss_before,
             heat_loss_after=heat_loss_after,
+            heat_loss_breakdown=heat_loss_breakdown,
         )
     )
     st.session_state.home_improvement_baseline = (

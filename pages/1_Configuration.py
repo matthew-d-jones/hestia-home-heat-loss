@@ -7,7 +7,11 @@ from materials import MaterialType
 from materials_interface import materials_ui
 from materials_swapper import material_swapper_ui
 from rooms_interface import rooms_ui
-from save_and_load import load_session_state, save_session_state
+from save_and_load import (
+    SAVE_FILE_NAME,
+    load_session_state,
+    serialize_session_state,
+)
 
 
 def main_ui():
@@ -36,11 +40,20 @@ def main_ui():
     rooms_ui()
 
     with st.sidebar:
-        col1, col2 = st.columns(2)
-        with col1:
-            st.button("Save", on_click=save_session_state)
-        with col2:
-            st.button("Load", on_click=load_session_state)
+        st.download_button(
+            "Save",
+            data=serialize_session_state(),
+            file_name=SAVE_FILE_NAME,
+            mime="application/octet-stream",
+        )
+        uploaded_file = st.file_uploader("Load session file")
+        st.caption("Only load session files from sources you trust.")
+        st.button(
+            "Load session",
+            on_click=load_session_state,
+            args=(uploaded_file,),
+            disabled=uploaded_file is None,
+        )
 
         heat_loss, heat_loss_by_room, air_change_heat_loss, conduction_heat_loss = (
             calculate_heat_loss(

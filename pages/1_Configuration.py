@@ -2,16 +2,51 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from calculations import calculate_heat_loss, calculate_heat_loss_by_material_type
+from home_improvements import (
+    ensure_home_improvements_initialized,
+    record_home_improvement,
+)
 from initial_data import initialise_data
 from materials import MaterialType
 from materials_interface import materials_ui
 from materials_swapper import material_swapper_ui
 from rooms_interface import rooms_ui
-from save_and_load import load_session_state, save_session_state
+from save_and_load import (
+    SAVE_FILE_NAME,
+    load_session_state,
+    serialize_session_state,
+)
+
+
+def _record_home_improvement() -> None:
+    name = st.session_state.home_improvement_name.strip()
+    if not name:
+        st.session_state.home_improvement_feedback = (
+            "warning",
+            "Enter a name for this home improvement.",
+        )
+        return
+
+    if record_home_improvement(name):
+        st.session_state.home_improvement_feedback = (
+            "success",
+            f"Recorded '{name}'.",
+        )
+        st.session_state.home_improvement_name = (
+            f"Home improvement {len(st.session_state.home_improvements) + 1}"
+        )
+    else:
+        st.session_state.home_improvement_feedback = (
+            "info",
+            "No configuration changes to record.",
+        )
 
 
 def main_ui():
     st.title("Configuration")
+
+    initialise_data()
+    ensure_home_improvements_initialized()
 
     with st.expander("Main Parameters", expanded=False):
         st.info(
@@ -21,26 +56,48 @@ def main_ui():
         )
 
         design_outdoor_temperature = st.number_input(
-            label="Design Outdoor Temperature (degrees C)", value=-3.0
+            label="Design Outdoor Temperature (degrees C)",
+            key="design_outdoor_temperature",
         )
         design_indoor_temperature = st.number_input(
-            label="Design Indoor Temperature (degrees C)", value=19.0
+            label="Design Indoor Temperature (degrees C)",
+            key="design_indoor_temperature",
         )
         design_ground_temperature = st.number_input(
-            label="Design Ground Temperature (degrees C)", value=10.0
+            label="Design Ground Temperature (degrees C)",
+            key="design_ground_temperature",
         )
 
-    initialise_data()
     materials_ui()
     material_swapper_ui()
     rooms_ui()
 
+    st.subheader("Record a home improvement")
+    if "home_improvement_name" not in st.session_state:
+        st.session_state.home_improvement_name = (
+            f"Home improvement {len(st.session_state.home_improvements) + 1}"
+        )
+    st.text_input("Name", key="home_improvement_name")
+    st.button("Record current changes", on_click=_record_home_improvement)
+    if "home_improvement_feedback" in st.session_state:
+        feedback_type, feedback_message = st.session_state.home_improvement_feedback
+        getattr(st, feedback_type)(feedback_message)
+
     with st.sidebar:
-        col1, col2 = st.columns(2)
-        with col1:
-            st.button("Save", on_click=save_session_state)
-        with col2:
-            st.button("Load", on_click=load_session_state)
+        st.download_button(
+            "Save",
+            data=serialize_session_state(),
+            file_name=SAVE_FILE_NAME,
+            mime="application/octet-stream",
+        )
+        uploaded_file = st.file_uploader("Load session file")
+        st.caption("Only load session files from sources you trust.")
+        st.button(
+            "Load session",
+            on_click=load_session_state,
+            args=(uploaded_file,),
+            disabled=uploaded_file is None,
+        )
 
         heat_loss, heat_loss_by_room, air_change_heat_loss, conduction_heat_loss = (
             calculate_heat_loss(

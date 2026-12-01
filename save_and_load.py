@@ -1,16 +1,15 @@
 import pickle
-from pathlib import Path
+from typing import BinaryIO
 
 import streamlit as st
 
 from room import AirOrGround
 
-SAVE_FILE_PATH = "session_state.pickle"
+SAVE_FILE_NAME = "session_state.pickle"
 
 
-def save_session_state():
-    with Path(SAVE_FILE_PATH).open("wb") as save_file:
-        pickle.dump(st.session_state, save_file)
+def serialize_session_state() -> bytes:
+    return pickle.dumps(st.session_state)
 
 
 def _migrate_legacy_ground_contact(loaded_session_state) -> None:
@@ -25,9 +24,8 @@ def _migrate_legacy_ground_contact(loaded_session_state) -> None:
                 del surface.is_in_contact_with_ground
 
 
-def load_session_state():
-    with Path(SAVE_FILE_PATH).open("rb") as save_file:
-        loaded_session_state = pickle.load(save_file)
+def load_session_state(uploaded_file: BinaryIO):
+    loaded_session_state = pickle.load(uploaded_file)
 
     _migrate_legacy_ground_contact(loaded_session_state)
     st.session_state = loaded_session_state

@@ -13,6 +13,11 @@ def test_serialize_and_load_session_state(monkeypatch):
         changes=["Wall U-value changed"],
         heat_loss_before=1200.0,
         heat_loss_after=900.0,
+        cost_gbp=1500.0,
+        air_loss_coefficient_before=100.0,
+        ground_loss_coefficient_before=20.0,
+        air_loss_coefficient_after=70.0,
+        ground_loss_coefficient_after=10.0,
     )
     baseline = (
         ConfigurationSnapshot(

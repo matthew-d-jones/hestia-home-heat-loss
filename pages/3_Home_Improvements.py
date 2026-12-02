@@ -1,5 +1,6 @@
 import streamlit as st
 
+from data_interface import calculate_average_yearly_cost
 from heat_loss_charts import display_heat_loss_pie_charts
 from home_improvements import ensure_home_improvements_initialized
 from initial_data import initialise_data
@@ -20,6 +21,11 @@ else:
         improvement = home_improvements[index]
         with st.container(border=True):
             st.subheader(improvement.name)
+            cost_gbp = getattr(improvement, "cost_gbp", None)
+            if cost_gbp is None:
+                st.caption("Improvement cost: Not recorded")
+            else:
+                st.caption(f"Improvement cost: £{cost_gbp:.2f}")
             st.caption(
                 f"Recorded {improvement.recorded_at.strftime('%Y-%m-%d %H:%M %Z')}"
             )
@@ -34,6 +40,47 @@ else:
                 f"{improvement.heat_loss_change:+.2f} W",
                 delta_color="inverse",
             )
+
+            air_loss_before = getattr(improvement, "air_loss_coefficient_before", None)
+            ground_loss_before = getattr(
+                improvement, "ground_loss_coefficient_before", None
+            )
+            air_loss_after = getattr(improvement, "air_loss_coefficient_after", None)
+            ground_loss_after = getattr(
+                improvement, "ground_loss_coefficient_after", None
+            )
+            if (
+                isinstance(air_loss_before, (int, float))
+                and isinstance(ground_loss_before, (int, float))
+                and isinstance(air_loss_after, (int, float))
+                and isinstance(ground_loss_after, (int, float))
+            ):
+                yearly_cost_before = calculate_average_yearly_cost(
+                    float(air_loss_before), float(ground_loss_before)
+                )
+                yearly_cost_after = calculate_average_yearly_cost(
+                    float(air_loss_after), float(ground_loss_after)
+                )
+                st.markdown("**Average yearly heating cost (historical data)**")
+                st.caption(
+                    "Averages all available historical years using the Data page "
+                    "cost, efficiency, and temperature assumptions."
+                )
+                cost_before_col, cost_after_col, cost_change_col = st.columns(3)
+                cost_before_col.metric(
+                    "Before improvement", f"£{yearly_cost_before:.2f}"
+                )
+                cost_after_col.metric("After improvement", f"£{yearly_cost_after:.2f}")
+                cost_change_col.metric(
+                    "Yearly cost change",
+                    f"£{yearly_cost_after - yearly_cost_before:+.2f}",
+                    delta_color="inverse",
+                )
+            else:
+                st.info(
+                    "Historical yearly cost estimates are unavailable for this "
+                    "saved improvement."
+                )
 
             heat_loss_breakdown = getattr(improvement, "heat_loss_breakdown", None)
             if heat_loss_breakdown is None:

@@ -6,7 +6,10 @@ import pandas as pd
 import pytest
 
 from calculations import calculate_heat_loss, calculate_heat_loss_coefficients
-from data_interface import _calculate_required_total_kwh_for_data
+from data_interface import (
+    _calculate_average_yearly_cost_for_data,
+    _calculate_required_total_kwh_for_data,
+)
 from materials import Material, MaterialType
 from room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
 
@@ -76,3 +79,22 @@ def test_vectorized_heat_loss_matches_per_timestamp_calculation():
                 )[0]
 
     assert actual == pytest.approx(expected_watt_hours * 0.001 / 0.9)
+
+
+def test_average_yearly_cost_averages_historical_years_in_gbp():
+    temperatures = pd.DataFrame(
+        {"temperature": [0.0, 20.0]},
+        index=pd.to_datetime(["2023-01-01 12:00", "2024-01-01 12:00"]),
+    )
+
+    actual = _calculate_average_yearly_cost_for_data(
+        temperatures,
+        air_loss_coefficient=100.0,
+        ground_loss_coefficient=0.0,
+        min_day_temperature=20.0,
+        min_night_temperature=20.0,
+        heating_system_efficiency=1.0,
+        cost_per_kwh=10.0,
+    )
+
+    assert actual == pytest.approx(0.10)

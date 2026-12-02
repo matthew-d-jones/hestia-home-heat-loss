@@ -26,11 +26,12 @@ def _record_home_improvement() -> None:
         )
         return
 
-    if record_home_improvement(name):
+    if record_home_improvement(name, st.session_state.home_improvement_cost):
         st.session_state.home_improvement_feedback = (
             "success",
             f"Recorded '{name}'.",
         )
+        st.session_state.home_improvement_cost = 0.0
         st.session_state.home_improvement_name = (
             f"Home improvement {len(st.session_state.home_improvements) + 1}"
         )
@@ -77,6 +78,13 @@ def main_ui():
             f"Home improvement {len(st.session_state.home_improvements) + 1}"
         )
     st.text_input("Name", key="home_improvement_name")
+    st.number_input(
+        "Cost (£)",
+        min_value=0.0,
+        step=100.0,
+        format="%.2f",
+        key="home_improvement_cost",
+    )
     st.button("Record current changes", on_click=_record_home_improvement)
     if "home_improvement_feedback" in st.session_state:
         feedback_type, feedback_message = st.session_state.home_improvement_feedback

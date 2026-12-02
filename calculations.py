@@ -4,7 +4,7 @@ from uuid import UUID
 import streamlit as st
 
 from materials import Material, MaterialType
-from room import AirOrGround, DoorOrWindow
+from room import AirOrGround, DoorOrWindow, Room
 
 
 @dataclass
@@ -105,14 +105,22 @@ def calculate_heat_loss_result(
 
 
 def calculate_heat_loss_coefficients() -> tuple[float, float]:
-    materials_by_id = {material.id: material for material in st.session_state.materials}
+    return calculate_heat_loss_coefficients_for_configuration(
+        st.session_state.materials,
+        st.session_state.rooms,
+    )
+
+
+def calculate_heat_loss_coefficients_for_configuration(
+    materials: list[Material], rooms: list[Room]
+) -> tuple[float, float]:
+    materials_by_id = {material.id: material for material in materials}
     air_coefficient = sum(
-        0.33 * room.volume * room.air_changes_per_hour
-        for room in st.session_state.rooms
+        0.33 * room.volume * room.air_changes_per_hour for room in rooms
     )
     ground_coefficient = 0.0
 
-    for room in st.session_state.rooms:
+    for room in rooms:
         for surface in room.walls_floors_and_ceilings:
             surface_material = _get_material_from_lookup(
                 materials_by_id, surface.material_id

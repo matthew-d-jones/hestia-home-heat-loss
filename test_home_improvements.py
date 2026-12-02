@@ -42,11 +42,16 @@ def test_recording_improvements_uses_previous_record_as_baseline(monkeypatch):
     home_improvements.ensure_home_improvements_initialized()
 
     state.design_outdoor_temperature = -4.0
-    assert home_improvements.record_home_improvement("Colder design day")
+    assert home_improvements.record_home_improvement(
+        "Colder design day", cost_gbp=1250.0
+    )
     (first,) = state.home_improvements
+    assert first.cost_gbp == 1250.0
     assert first.heat_loss_before == 726.0
     assert first.heat_loss_after == 759.0
     assert first.heat_loss_change == 33.0
+    assert first.air_loss_coefficient_before == first.air_loss_coefficient_after
+    assert first.ground_loss_coefficient_before == first.ground_loss_coefficient_after
     assert first.heat_loss_breakdown is not None
     assert first.heat_loss_breakdown.heat_loss_by_room == [("Living room", 759.0)]
     assert first.heat_loss_breakdown.air_change_heat_loss == 759.0
@@ -58,6 +63,8 @@ def test_recording_improvements_uses_previous_record_as_baseline(monkeypatch):
     second = state.home_improvements[1]
     assert second.heat_loss_before == first.heat_loss_after
     assert second.heat_loss_after == 1518.0
+    assert second.air_loss_coefficient_before is not None
+    assert second.air_loss_coefficient_after == (second.air_loss_coefficient_before * 2)
     assert any("volume changed" in change for change in second.changes)
 
     assert not home_improvements.record_home_improvement("No changes")

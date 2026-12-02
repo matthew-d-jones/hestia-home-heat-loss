@@ -5,7 +5,10 @@ from uuid import UUID
 
 import streamlit as st
 
-from calculations import calculate_heat_loss_result
+from calculations import (
+    calculate_heat_loss_coefficients_for_configuration,
+    calculate_heat_loss_result,
+)
 from materials import Material, MaterialType
 from room import DoorOrWindow, Room, WallFloorOrCeiling
 
@@ -41,6 +44,11 @@ class HomeImprovement:
     heat_loss_before: float
     heat_loss_after: float
     heat_loss_breakdown: HeatLossBreakdown | None = None
+    cost_gbp: float = 0.0
+    air_loss_coefficient_before: float | None = None
+    ground_loss_coefficient_before: float | None = None
+    air_loss_coefficient_after: float | None = None
+    ground_loss_coefficient_after: float | None = None
 
     @property
     def heat_loss_change(self) -> float:
@@ -103,13 +111,23 @@ def ensure_home_improvements_initialized() -> None:
         )
 
 
-def record_home_improvement(name: str) -> bool:
+def record_home_improvement(name: str, cost_gbp: float = 0.0) -> bool:
     baseline, heat_loss_before = st.session_state.home_improvement_baseline
     current_snapshot = _snapshot_current_configuration()
     changes = describe_configuration_changes(baseline, current_snapshot)
     if not changes:
         return False
 
+    air_loss_coefficient_before, ground_loss_coefficient_before = (
+        calculate_heat_loss_coefficients_for_configuration(
+            baseline.materials, baseline.rooms
+        )
+    )
+    air_loss_coefficient_after, ground_loss_coefficient_after = (
+        calculate_heat_loss_coefficients_for_configuration(
+            current_snapshot.materials, current_snapshot.rooms
+        )
+    )
     heat_loss_after, heat_loss_breakdown = _current_heat_loss_breakdown()
     st.session_state.home_improvements.append(
         HomeImprovement(
@@ -119,6 +137,11 @@ def record_home_improvement(name: str) -> bool:
             heat_loss_before=heat_loss_before,
             heat_loss_after=heat_loss_after,
             heat_loss_breakdown=heat_loss_breakdown,
+            cost_gbp=cost_gbp,
+            air_loss_coefficient_before=air_loss_coefficient_before,
+            ground_loss_coefficient_before=ground_loss_coefficient_before,
+            air_loss_coefficient_after=air_loss_coefficient_after,
+            ground_loss_coefficient_after=ground_loss_coefficient_after,
         )
     )
     st.session_state.home_improvement_baseline = (

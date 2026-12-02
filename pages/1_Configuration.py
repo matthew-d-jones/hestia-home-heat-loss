@@ -1,13 +1,12 @@
-import plotly.graph_objects as go
 import streamlit as st
 
-from calculations import calculate_heat_loss, calculate_heat_loss_by_material_type
+from calculations import calculate_heat_loss_result
+from heat_loss_charts import display_heat_loss_pie_charts
 from home_improvements import (
     ensure_home_improvements_initialized,
     record_home_improvement,
 )
 from initial_data import initialise_data
-from materials import MaterialType
 from materials_interface import materials_ui
 from materials_swapper import material_swapper_ui
 from rooms_interface import rooms_ui
@@ -99,71 +98,20 @@ def main_ui():
             disabled=uploaded_file is None,
         )
 
-        heat_loss, heat_loss_by_room, air_change_heat_loss, conduction_heat_loss = (
-            calculate_heat_loss(
-                design_outdoor_temperature,
-                design_indoor_temperature,
-                design_ground_temperature,
-            )
-        )
-        heat_loss_by_material_type = calculate_heat_loss_by_material_type(
+        heat_loss_result = calculate_heat_loss_result(
             design_outdoor_temperature,
             design_indoor_temperature,
             design_ground_temperature,
         )
-        st.markdown(f"Total heat loss: {heat_loss:.2f} W")
-        _display_pie_charts(
-            air_change_heat_loss,
-            conduction_heat_loss,
-            heat_loss_by_room,
-            heat_loss_by_material_type,
+        st.markdown(f"Total heat loss: {heat_loss_result.total_heat_loss:.2f} W")
+        display_heat_loss_pie_charts(
+            "configuration",
+            [room.name for room in st.session_state.rooms],
+            heat_loss_result.heat_loss_by_room,
+            heat_loss_result.air_change_heat_loss,
+            heat_loss_result.conduction_heat_loss,
+            heat_loss_result.heat_loss_by_material_type,
         )
-
-
-def _display_pie_charts(
-    air_change_heat_loss: float,
-    conduction_heat_loss: float,
-    heat_loss_by_room: list[float],
-    heat_loss_by_material_type: dict[MaterialType, float],
-) -> None:
-    fig = go.Figure(
-        data=[
-            go.Pie(
-                labels=[room.name for room in st.session_state.rooms],
-                values=heat_loss_by_room,
-            )
-        ]
-    )
-    st.text("Heat loss by room:")
-    st.plotly_chart(fig, theme="streamlit", width="stretch")
-    st.text("Heat loss by type:")
-    fig2 = go.Figure(
-        data=[
-            go.Pie(
-                labels=["Ventilation Heat Loss", "Conduction Heat Loss"],
-                values=[air_change_heat_loss, conduction_heat_loss],
-            )
-        ]
-    )
-    st.plotly_chart(fig2, theme="streamlit", width="stretch")
-    st.text("Conductive heat loss by surface type:")
-    positive_heat_loss_by_material_type = {
-        material_type.value: heat_loss
-        for material_type, heat_loss in heat_loss_by_material_type.items()
-        if heat_loss > 0
-    }
-    if positive_heat_loss_by_material_type:
-        fig3 = go.Figure(
-            data=[
-                go.Pie(
-                    labels=list(positive_heat_loss_by_material_type),
-                    values=list(positive_heat_loss_by_material_type.values()),
-                )
-            ]
-        )
-        st.plotly_chart(fig3, theme="streamlit", width="stretch")
-    else:
-        st.info("No positive heat loss by material type to display.")
 
 
 main_ui()

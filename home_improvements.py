@@ -5,7 +5,7 @@ from uuid import UUID
 
 import streamlit as st
 
-from calculations import calculate_heat_loss, calculate_heat_loss_by_material_type
+from calculations import calculate_heat_loss_result
 from materials import Material, MaterialType
 from room import DoorOrWindow, Room, WallFloorOrCeiling
 
@@ -58,11 +58,11 @@ def _snapshot_current_configuration() -> ConfigurationSnapshot:
 
 
 def _current_heat_loss() -> float:
-    return calculate_heat_loss(
+    return calculate_heat_loss_result(
         st.session_state.design_outdoor_temperature,
         st.session_state.design_indoor_temperature,
         st.session_state.design_ground_temperature,
-    )[0]
+    ).total_heat_loss
 
 
 def _current_heat_loss_breakdown() -> tuple[float, HeatLossBreakdown]:
@@ -71,26 +71,20 @@ def _current_heat_loss_breakdown() -> tuple[float, HeatLossBreakdown]:
         st.session_state.design_indoor_temperature,
         st.session_state.design_ground_temperature,
     )
-    (
-        heat_loss,
-        heat_loss_by_room,
-        air_change_heat_loss,
-        conduction_heat_loss,
-    ) = calculate_heat_loss(*design_temperatures)
-    heat_loss_by_material_type = calculate_heat_loss_by_material_type(
-        *design_temperatures
-    )
+    heat_loss_result = calculate_heat_loss_result(*design_temperatures)
 
-    return heat_loss, HeatLossBreakdown(
+    return heat_loss_result.total_heat_loss, HeatLossBreakdown(
         heat_loss_by_room=[
             (room.name, room_heat_loss)
             for room, room_heat_loss in zip(
-                st.session_state.rooms, heat_loss_by_room, strict=True
+                st.session_state.rooms,
+                heat_loss_result.heat_loss_by_room,
+                strict=True,
             )
         ],
-        air_change_heat_loss=air_change_heat_loss,
-        conduction_heat_loss=conduction_heat_loss,
-        heat_loss_by_material_type=heat_loss_by_material_type,
+        air_change_heat_loss=heat_loss_result.air_change_heat_loss,
+        conduction_heat_loss=heat_loss_result.conduction_heat_loss,
+        heat_loss_by_material_type=heat_loss_result.heat_loss_by_material_type,
     )
 
 

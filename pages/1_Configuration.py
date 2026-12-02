@@ -1,6 +1,6 @@
 import streamlit as st
 
-from calculations import calculate_heat_loss, calculate_heat_loss_by_material_type
+from calculations import calculate_heat_loss_result
 from heat_loss_charts import display_heat_loss_pie_charts
 from home_improvements import (
     ensure_home_improvements_initialized,
@@ -98,26 +98,19 @@ def main_ui():
             disabled=uploaded_file is None,
         )
 
-        heat_loss, heat_loss_by_room, air_change_heat_loss, conduction_heat_loss = (
-            calculate_heat_loss(
-                design_outdoor_temperature,
-                design_indoor_temperature,
-                design_ground_temperature,
-            )
-        )
-        heat_loss_by_material_type = calculate_heat_loss_by_material_type(
+        heat_loss_result = calculate_heat_loss_result(
             design_outdoor_temperature,
             design_indoor_temperature,
             design_ground_temperature,
         )
-        st.markdown(f"Total heat loss: {heat_loss:.2f} W")
+        st.markdown(f"Total heat loss: {heat_loss_result.total_heat_loss:.2f} W")
         display_heat_loss_pie_charts(
             "configuration",
             [room.name for room in st.session_state.rooms],
-            heat_loss_by_room,
-            air_change_heat_loss,
-            conduction_heat_loss,
-            heat_loss_by_material_type,
+            heat_loss_result.heat_loss_by_room,
+            heat_loss_result.air_change_heat_loss,
+            heat_loss_result.conduction_heat_loss,
+            heat_loss_result.heat_loss_by_material_type,
         )
 
 

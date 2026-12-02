@@ -16,7 +16,8 @@ if not home_improvements:
         "them from the Configuration page."
     )
 else:
-    for index, improvement in enumerate(reversed(home_improvements)):
+    for index in reversed(range(len(home_improvements))):
+        improvement = home_improvements[index]
         with st.container(border=True):
             st.subheader(improvement.name)
             st.caption(
@@ -55,6 +56,7 @@ else:
                     heat_loss_by_material_type=(
                         heat_loss_breakdown.heat_loss_by_material_type
                     ),
+                    horizontal=True,
                 )
 
             with st.expander("Configuration changes", expanded=False):

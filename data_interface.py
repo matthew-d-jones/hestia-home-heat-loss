@@ -1,15 +1,14 @@
 import math
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-from calculations import calculate_heat_loss
+from calculations import calculate_heat_loss_coefficients
 
 TIMESTAMP_COLUMN = "timestamp"
 TEMPERATURE_COLUMN = "temperature"
-HEAT_LOSS_COLUMN = "Heat Loss (kWh)"
 DESIGN_GROUND_TEMPERATURE = (
     10.0  # degrees C TODO change this to use value from interface
 )
@@ -27,6 +26,56 @@ def _get_temperature_data() -> pd.DataFrame:
     return temperature_data
 
 
+def _calculate_required_total_kwh_for_data(
+    temperature_data: pd.DataFrame,
+    air_loss_coefficient: float,
+    ground_loss_coefficient: float,
+    min_day_temperature: float,
+    min_night_temperature: float,
+    heating_system_efficiency: float,
+) -> float:
+    temperatures = temperature_data[TEMPERATURE_COLUMN].astype(float)
+    timestamps = pd.DatetimeIndex(temperatures.index)
+    minute_of_day = (
+        timestamps.hour * 60
+        + timestamps.minute
+        + timestamps.second / 60
+        + timestamps.microsecond / 60_000_000
+    )
+    is_daytime = (minute_of_day > 6 * 60) & (minute_of_day < 22 * 60)
+    target_temperatures = pd.Series(
+        min_night_temperature, index=timestamps, dtype="float64"
+    ).where(~is_daytime, min_day_temperature)
+
+    delta_t_air = target_temperatures - temperatures
+    heat_loss = (
+        delta_t_air * air_loss_coefficient
+        + (target_temperatures - DESIGN_GROUND_TEMPERATURE) * ground_loss_coefficient
+    ).where(delta_t_air > 0.0, 0.0)
+    return float(heat_loss.sum() * WATTS_TO_KILOWATTS / heating_system_efficiency)
+
+
+@st.cache_data
+def _calculate_required_total_kwh(
+    selected_date_range: tuple[datetime, datetime],
+    air_loss_coefficient: float,
+    ground_loss_coefficient: float,
+    min_day_temperature: float,
+    min_night_temperature: float,
+    heating_system_efficiency: float,
+) -> float:
+    temperature_data = _get_temperatures_in_date_range(selected_date_range)
+    return _calculate_required_total_kwh_for_data(
+        temperature_data,
+        air_loss_coefficient,
+        ground_loss_coefficient,
+        min_day_temperature,
+        min_night_temperature,
+        heating_system_efficiency,
+    )
+
+
+@st.fragment
 def data_ui():
     start_date = datetime(2009, 1, 1)
     end_date = datetime(2024, 12, 31)
@@ -64,27 +113,17 @@ def data_ui():
                 label="Minimum night temperature (degrees C)", value=15
             )
 
-        def _calculate_heat_loss(row: pd.Series) -> float:
-            timestamp = row.name.to_pydatetime().time()  # type: ignore
-            target_temperature = (
-                min_day_temperature
-                if time(6, 0) < timestamp < time(22, 0)
-                else min_night_temperature
-            )
-            delta_t = target_temperature - float(row.iloc[0])
-            if delta_t <= 0.0:
-                return 0
-            total_heat_loss, _, _, _ = calculate_heat_loss(
-                float(row.iloc[0]), float(target_temperature), DESIGN_GROUND_TEMPERATURE
-            )
-            return total_heat_loss
-
-        time_filtered_temperature_data[HEAT_LOSS_COLUMN] = (
-            time_filtered_temperature_data.apply(_calculate_heat_loss, axis=1)
+        air_loss_coefficient, ground_loss_coefficient = (
+            calculate_heat_loss_coefficients()
         )
-        required_total_kwh = (
-            time_filtered_temperature_data[HEAT_LOSS_COLUMN].sum() * WATTS_TO_KILOWATTS
-        ) / heating_system_efficiency
+        required_total_kwh = _calculate_required_total_kwh(
+            selected_date_range,
+            air_loss_coefficient,
+            ground_loss_coefficient,
+            min_day_temperature,
+            min_night_temperature,
+            heating_system_efficiency,
+        )
         total_cost = required_total_kwh * cost_per_kwh
         st.text(f"Total Cost for period = £{total_cost / 100:.2f}")
 

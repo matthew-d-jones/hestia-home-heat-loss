@@ -11,10 +11,18 @@ def display_heat_loss_pie_charts(
     air_change_heat_loss: float,
     conduction_heat_loss: float,
     heat_loss_by_material_type: dict[MaterialType, float],
+    horizontal: bool = False,
 ) -> None:
+    if horizontal:
+        room_chart_container, type_chart_container, material_chart_container = (
+            st.columns(3)
+        )
+    else:
+        room_chart_container = type_chart_container = material_chart_container = st
+
     fig = go.Figure(data=[go.Pie(labels=room_names, values=heat_loss_by_room)])
-    st.text("Heat loss by room:")
-    st.plotly_chart(
+    room_chart_container.text("Heat loss by room:")
+    room_chart_container.plotly_chart(
         fig, theme="streamlit", width="stretch", key=f"{key_prefix}_by_room"
     )
 
@@ -26,12 +34,12 @@ def display_heat_loss_pie_charts(
             )
         ]
     )
-    st.text("Heat loss by type:")
-    st.plotly_chart(
+    type_chart_container.text("Heat loss by type:")
+    type_chart_container.plotly_chart(
         fig2, theme="streamlit", width="stretch", key=f"{key_prefix}_by_type"
     )
 
-    st.text("Conductive heat loss by surface type:")
+    material_chart_container.text("Conductive heat loss by surface type:")
     positive_heat_loss_by_material_type = {
         material_type.value: heat_loss
         for material_type, heat_loss in heat_loss_by_material_type.items()
@@ -46,11 +54,13 @@ def display_heat_loss_pie_charts(
                 )
             ]
         )
-        st.plotly_chart(
+        material_chart_container.plotly_chart(
             fig3,
             theme="streamlit",
             width="stretch",
             key=f"{key_prefix}_by_material_type",
         )
     else:
-        st.info("No positive heat loss by material type to display.")
+        material_chart_container.info(
+            "No positive heat loss by material type to display."
+        )

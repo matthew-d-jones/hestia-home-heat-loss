@@ -1,9 +1,19 @@
+from dataclasses import dataclass
 from uuid import UUID
 
 import streamlit as st
 
 from materials import Material, MaterialType
-from room import AirOrGround, DoorOrWindow, WallFloorOrCeiling
+from room import AirOrGround, DoorOrWindow
+
+
+@dataclass
+class HeatLossResult:
+    total_heat_loss: float
+    heat_loss_by_room: list[float]
+    air_change_heat_loss: float
+    conduction_heat_loss: float
+    heat_loss_by_material_type: dict[MaterialType, float]
 
 
 def _get_material(material_id: UUID) -> Material:
@@ -14,6 +24,15 @@ def _get_material(material_id: UUID) -> Material:
     )
 
 
+def _get_material_from_lookup(
+    materials_by_id: dict[UUID, Material], material_id: UUID
+) -> Material:
+    try:
+        return materials_by_id[material_id]
+    except KeyError:
+        raise StopIteration from None
+
+
 def _calculate_heat_loss_for_door_or_window(
     door_or_window: DoorOrWindow, delta_t_air: float
 ) -> float:
@@ -21,30 +40,103 @@ def _calculate_heat_loss_for_door_or_window(
     return delta_t_air * material.u_value * door_or_window.area  # Watts
 
 
-def _calculate_surface_heat_loss_by_material_type(
-    surface: WallFloorOrCeiling, delta_t: float
-) -> tuple[float, dict[MaterialType, float]]:
-    door_and_window_area = sum(
-        door_or_window.area for door_or_window in surface.doors_and_windows
-    )
-    area = surface.area - door_and_window_area
-    material = _get_material(surface.material_id)
-    surface_heat_loss = delta_t * material.u_value * area
-    heat_loss_by_material_type = {material.type: surface_heat_loss}
+def calculate_heat_loss_result(
+    design_outdoor_temperature: float,
+    design_indoor_temperature: float,
+    design_ground_temperature: float,
+) -> HeatLossResult:
+    delta_t_air = design_indoor_temperature - design_outdoor_temperature
+    delta_t_ground = design_indoor_temperature - design_ground_temperature
+    materials_by_id = {material.id: material for material in st.session_state.materials}
+    air_change_heat_loss_by_room = [
+        0.33 * room.volume * room.air_changes_per_hour * delta_t_air
+        for room in st.session_state.rooms
+    ]
+    air_change_heat_loss = sum(air_change_heat_loss_by_room)
+    conduction_heat_loss_by_room: list[float] = []
+    heat_loss_by_material_type: dict[MaterialType, float] = {}
 
-    heat_loss_from_doors_and_windows = 0.0
-    for door_or_window in surface.doors_and_windows:
-        material = _get_material(door_or_window.material_id)
-        heat_loss = _calculate_heat_loss_for_door_or_window(door_or_window, delta_t)
-        heat_loss_from_doors_and_windows += heat_loss
-        heat_loss_by_material_type[material.type] = (
-            heat_loss_by_material_type.get(material.type, 0.0) + heat_loss
-        )
+    for room in st.session_state.rooms:
+        room_conduction_heat_loss = 0.0
+        for surface in room.walls_floors_and_ceilings:
+            is_ground_contact = surface.air_or_ground_contact is AirOrGround.GROUND
+            delta_t = delta_t_ground if is_ground_contact else delta_t_air
+            surface_material = _get_material_from_lookup(
+                materials_by_id, surface.material_id
+            )
+            openings_area = sum(opening.area for opening in surface.doors_and_windows)
+            surface_heat_loss = (
+                delta_t * surface_material.u_value * (surface.area - openings_area)
+            )
+            room_conduction_heat_loss += surface_heat_loss
+            heat_loss_by_material_type[surface_material.type] = (
+                heat_loss_by_material_type.get(surface_material.type, 0.0)
+                + surface_heat_loss
+            )
 
-    return (
-        surface_heat_loss + heat_loss_from_doors_and_windows,
-        heat_loss_by_material_type,
+            for opening in surface.doors_and_windows:
+                opening_material = _get_material_from_lookup(
+                    materials_by_id, opening.material_id
+                )
+                opening_heat_loss = delta_t * opening_material.u_value * opening.area
+                room_conduction_heat_loss += opening_heat_loss
+                heat_loss_by_material_type[opening_material.type] = (
+                    heat_loss_by_material_type.get(opening_material.type, 0.0)
+                    + opening_heat_loss
+                )
+
+        conduction_heat_loss_by_room.append(room_conduction_heat_loss)
+
+    conduction_heat_loss = sum(conduction_heat_loss_by_room)
+    return HeatLossResult(
+        total_heat_loss=air_change_heat_loss + conduction_heat_loss,
+        heat_loss_by_room=[
+            vent_heat_loss + conduct_heat_loss
+            for vent_heat_loss, conduct_heat_loss in zip(
+                air_change_heat_loss_by_room,
+                conduction_heat_loss_by_room,
+                strict=True,
+            )
+        ],
+        air_change_heat_loss=air_change_heat_loss,
+        conduction_heat_loss=conduction_heat_loss,
+        heat_loss_by_material_type=heat_loss_by_material_type,
     )
+
+
+def calculate_heat_loss_coefficients() -> tuple[float, float]:
+    materials_by_id = {material.id: material for material in st.session_state.materials}
+    air_coefficient = sum(
+        0.33 * room.volume * room.air_changes_per_hour
+        for room in st.session_state.rooms
+    )
+    ground_coefficient = 0.0
+
+    for room in st.session_state.rooms:
+        for surface in room.walls_floors_and_ceilings:
+            surface_material = _get_material_from_lookup(
+                materials_by_id, surface.material_id
+            )
+            openings_area = sum(opening.area for opening in surface.doors_and_windows)
+            surface_coefficient = surface_material.u_value * (
+                surface.area - openings_area
+            )
+            if surface.air_or_ground_contact is AirOrGround.GROUND:
+                ground_coefficient += surface_coefficient
+            else:
+                air_coefficient += surface_coefficient
+
+            for opening in surface.doors_and_windows:
+                opening_material = _get_material_from_lookup(
+                    materials_by_id, opening.material_id
+                )
+                opening_coefficient = opening_material.u_value * opening.area
+                if surface.air_or_ground_contact is AirOrGround.GROUND:
+                    ground_coefficient += opening_coefficient
+                else:
+                    air_coefficient += opening_coefficient
+
+    return air_coefficient, ground_coefficient
 
 
 def calculate_heat_loss_by_material_type(
@@ -52,26 +144,11 @@ def calculate_heat_loss_by_material_type(
     design_indoor_temperature: float,
     design_ground_temperature: float,
 ) -> dict[MaterialType, float]:
-    delta_t_air = design_indoor_temperature - design_outdoor_temperature
-    delta_t_ground = design_indoor_temperature - design_ground_temperature
-    heat_loss_by_material_type: dict[MaterialType, float] = {}
-
-    for room in st.session_state.rooms:
-        for surface in room.walls_floors_and_ceilings:
-            delta_t = (
-                delta_t_ground
-                if surface.air_or_ground_contact is AirOrGround.GROUND
-                else delta_t_air
-            )
-            _, surface_heat_loss_by_material_type = (
-                _calculate_surface_heat_loss_by_material_type(surface, delta_t)
-            )
-            for material_type, heat_loss in surface_heat_loss_by_material_type.items():
-                heat_loss_by_material_type[material_type] = (
-                    heat_loss_by_material_type.get(material_type, 0.0) + heat_loss
-                )
-
-    return heat_loss_by_material_type
+    return calculate_heat_loss_result(
+        design_outdoor_temperature,
+        design_indoor_temperature,
+        design_ground_temperature,
+    ).heat_loss_by_material_type
 
 
 def calculate_heat_loss(
@@ -79,37 +156,14 @@ def calculate_heat_loss(
     design_indoor_temperature: float,
     design_ground_temperature: float,
 ) -> tuple[float, list[float], float, float]:
-    delta_t_air = design_indoor_temperature - design_outdoor_temperature
-    air_change_heat_loss_by_room = [
-        0.33 * room.volume * room.air_changes_per_hour * delta_t_air
-        for room in st.session_state.rooms
-    ]
-    air_change_heat_loss = sum(air_change_heat_loss_by_room)
-
-    delta_t_ground = design_indoor_temperature - design_ground_temperature
-    conduction_heat_loss_by_room = []
-    for room in st.session_state.rooms:
-        heat_loss_by_conduction = 0
-        for wall_floor_or_ceiling in room.walls_floors_and_ceilings:
-            if wall_floor_or_ceiling.air_or_ground_contact is AirOrGround.GROUND:
-                delta_t = delta_t_ground
-            else:
-                delta_t = delta_t_air
-            surface_heat_loss, _ = _calculate_surface_heat_loss_by_material_type(
-                wall_floor_or_ceiling, delta_t
-            )
-            heat_loss_by_conduction += surface_heat_loss
-        conduction_heat_loss_by_room.append(heat_loss_by_conduction)
-    conduction_heat_loss = sum(conduction_heat_loss_by_room)
-
+    result = calculate_heat_loss_result(
+        design_outdoor_temperature,
+        design_indoor_temperature,
+        design_ground_temperature,
+    )
     return (
-        air_change_heat_loss + conduction_heat_loss,
-        [
-            vent_heat_loss + conduct_heat_loss
-            for vent_heat_loss, conduct_heat_loss in zip(
-                air_change_heat_loss_by_room, conduction_heat_loss_by_room
-            )
-        ],
-        air_change_heat_loss,
-        conduction_heat_loss,
+        result.total_heat_loss,
+        result.heat_loss_by_room,
+        result.air_change_heat_loss,
+        result.conduction_heat_loss,
     )

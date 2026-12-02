@@ -1,5 +1,8 @@
+import logging
 from unittest.mock import call, patch
 from uuid import uuid4
+
+from streamlit.testing.v1 import AppTest
 
 from materials import Material
 from materials_swapper import _swap_material
@@ -31,3 +34,51 @@ def test_swap_updates_material_ids_and_surface_widget_state():
     assert (
         session_state.last_swap_result == "Swapped 2 occurrence(s) of 'Old' with 'New'"
     )
+
+
+def test_swap_persists_widget_state_without_default_value_warning(caplog):
+    app = AppTest.from_string(
+        """
+import streamlit as st
+from materials import Material
+from room import Room, WallFloorOrCeiling
+from materials_swapper import material_swapper_ui
+from rooms_interface import select_material_ui
+
+if "materials" not in st.session_state:
+    st.session_state.materials = [
+        Material(name="Old"),
+        Material(name="New"),
+    ]
+if "rooms" not in st.session_state:
+    surface = WallFloorOrCeiling(
+        material_id=st.session_state.materials[0].id
+    )
+    st.session_state.rooms = [
+        Room(walls_floors_and_ceilings=[surface])
+    ]
+
+surface = st.session_state.rooms[0].walls_floors_and_ceilings[0]
+material_swapper_ui()
+select_material_ui(surface, 0, 0)
+"""
+    ).run()
+    assert not app.exception
+    surface = app.session_state.rooms[0].walls_floors_and_ceilings[0]
+
+    caplog.clear()
+    app.selectbox(key="swap_new_material").select("New").run()
+    with caplog.at_level(logging.WARNING):
+        app.button[0].click().run()
+
+    assert not app.exception
+    assert app.selectbox(key=f"{surface.id}_material_select").value == "New"
+    assert not any(
+        "was created with a default value but also had its value set via the Session State API"
+        in record.message
+        for record in caplog.records
+    )
+
+    app.selectbox(key="swap_old_material").select("New").run()
+    assert not app.exception
+    assert app.selectbox(key=f"{surface.id}_material_select").value == "New"

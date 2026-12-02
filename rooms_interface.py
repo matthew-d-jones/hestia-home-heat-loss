@@ -229,14 +229,19 @@ def doors_and_windows_ui(room_index: int, surface_index: int) -> None:
                 material_options = [material.id for material in opening_materials]
                 if door_or_window.material_id not in material_options:
                     material_options.append(door_or_window.material_id)
+                material_select_key = f"{door_or_window.id}_material_select"
                 st.selectbox(
                     label="Material",
                     options=material_options,
-                    index=material_options.index(door_or_window.material_id),
+                    index=(
+                        None
+                        if material_select_key in st.session_state
+                        else material_options.index(door_or_window.material_id)
+                    ),
                     format_func=lambda material_id: material_names_by_id.get(
                         material_id, "Unknown material"
                     ),
-                    key=f"{door_or_window.id}_material_select",
+                    key=material_select_key,
                     on_change=_set_door_or_window_material,
                     args=(door_or_window.id,),
                 )
@@ -341,11 +346,14 @@ def select_material_ui(
         )
     )
     material_names = [material.name for material in st.session_state.materials]
+    material_select_key = f"{current_surface.id}_material_select"
     selected_material_name = st.selectbox(
         label="Select material",
-        key=f"{current_surface.id}_material_select",
+        key=material_select_key,
         options=material_names,
-        index=selected_material_index,
+        index=(
+            None if material_select_key in st.session_state else selected_material_index
+        ),
     )
     st.session_state.rooms[room_index].walls_floors_and_ceilings[
         surface_index

@@ -19,11 +19,12 @@ HISTORICAL_COST_SETTINGS = {
     "min_day_temperature": ("historical_min_day_temperature", 18.0),
     "min_night_temperature": ("historical_min_night_temperature", 15.0),
 }
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
 @st.cache_data
 def _get_temperature_data() -> pd.DataFrame:
-    temperature_data = pd.read_csv(Path("data") / "nottingham_temperatures.csv")
+    temperature_data = pd.read_csv(DATA_DIR / "nottingham_temperatures.csv")
     temperature_data = temperature_data.set_index(TIMESTAMP_COLUMN)
     temperature_data = temperature_data.drop("Unnamed: 0", axis=1)
     temperature_data = temperature_data.set_index(

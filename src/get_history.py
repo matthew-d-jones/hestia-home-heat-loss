@@ -3,6 +3,7 @@ from pathlib import Path
 
 import httpx
 
+data_dir = Path(__file__).resolve().parent.parent / "data"
 base_url = "http://api.worldweatheronline.com/premium/v1/past-weather.ashx"
 year = 2009
 for month in range(1, 13):
@@ -23,5 +24,5 @@ for month in range(1, 13):
     print(f"status: {response.status_code}, headers: {response.headers}")
 
     date_split = start_date.split("-")
-    with Path(f"{date_split[0]}_{date_split[1]}.txt").open("wb") as content_file:
+    with (data_dir / f"{date_split[0]}_{date_split[1]}.txt").open("wb") as content_file:
         content_file.write(response.content)

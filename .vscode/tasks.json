@@ -5,7 +5,14 @@
       "label": "Run Streamlit",
       "type": "shell",
       "command": "uv",
-      "args": ["run", "streamlit", "run", ".\\Home.py"],
+      "args": ["run", "streamlit", "run", ".\\src\\Home.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Tests",
+      "type": "shell",
+      "command": "uv",
+      "args": ["run", "pytest"],
       "problemMatcher": []
     }
   ]

@@ -1,5 +1,6 @@
 import streamlit as st
 
+from hestia.calculations.energy_costs import calculate_payback_time_years
 from hestia.improvements.home_improvements import ensure_home_improvements_initialized
 from hestia.initial_data import initialise_data
 from hestia.ui.charts import display_heat_loss_pie_charts
@@ -76,6 +77,21 @@ else:
                     f"£{yearly_cost_after - yearly_cost_before:+.2f}",
                     delta_color="inverse",
                 )
+
+                annual_savings_gbp = yearly_cost_before - yearly_cost_after
+                if cost_gbp is None:
+                    payback_time = None
+                else:
+                    payback_time = calculate_payback_time_years(
+                        float(cost_gbp),
+                        annual_savings_gbp,
+                    )
+
+                if payback_time is None:
+                    payback_display = "Not available"
+                else:
+                    payback_display = f"{payback_time:.2f} years"
+                st.metric("Payback time", payback_display)
             else:
                 st.info(
                     "Historical yearly cost estimates are unavailable for this "

@@ -1,20 +1,20 @@
 import streamlit as st
 
-from calculations import calculate_heat_loss_result
-from heat_loss_charts import display_heat_loss_pie_charts
-from home_improvements import (
+from hestia.calculations.heat_loss import calculate_heat_loss_result
+from hestia.improvements.home_improvements import (
     ensure_home_improvements_initialized,
     record_home_improvement,
 )
-from initial_data import initialise_data
-from materials_interface import materials_ui
-from materials_swapper import material_swapper_ui
-from rooms_interface import rooms_ui
-from save_and_load import (
+from hestia.initial_data import initialise_data
+from hestia.persistence.session import (
     SAVE_FILE_NAME,
     load_session_state,
     serialize_session_state,
 )
+from hestia.ui.charts import display_heat_loss_pie_charts
+from hestia.ui.materials import materials_ui
+from hestia.ui.materials_swapper import material_swapper_ui
+from hestia.ui.rooms import rooms_ui
 
 
 def _record_home_improvement() -> None:
@@ -26,7 +26,11 @@ def _record_home_improvement() -> None:
         )
         return
 
-    if record_home_improvement(name, st.session_state.home_improvement_cost):
+    if record_home_improvement(
+        st.session_state,
+        name,
+        st.session_state.home_improvement_cost,
+    ):
         st.session_state.home_improvement_feedback = (
             "success",
             f"Recorded '{name}'.",
@@ -42,11 +46,15 @@ def _record_home_improvement() -> None:
         )
 
 
+def _load_session(uploaded_file) -> None:
+    st.session_state = load_session_state(uploaded_file)
+
+
 def main_ui():
     st.title("Configuration")
 
     initialise_data()
-    ensure_home_improvements_initialized()
+    ensure_home_improvements_initialized(st.session_state)
 
     with st.expander("Main Parameters", expanded=False):
         st.info(
@@ -93,7 +101,7 @@ def main_ui():
     with st.sidebar:
         st.download_button(
             "Save",
-            data=serialize_session_state(),
+            data=serialize_session_state(st.session_state),
             file_name=SAVE_FILE_NAME,
             mime="application/octet-stream",
         )
@@ -101,12 +109,14 @@ def main_ui():
         st.caption("Only load session files from sources you trust.")
         st.button(
             "Load session",
-            on_click=load_session_state,
+            on_click=_load_session,
             args=(uploaded_file,),
             disabled=uploaded_file is None,
         )
 
         heat_loss_result = calculate_heat_loss_result(
+            st.session_state.materials,
+            st.session_state.rooms,
             design_outdoor_temperature,
             design_indoor_temperature,
             design_ground_temperature,

@@ -1,31 +1,21 @@
-import pickle
-from typing import BinaryIO
+"""Backward-compatible imports for session persistence."""
 
 import streamlit as st
 
-from room import AirOrGround
+from hestia.persistence.session import SAVE_FILE_NAME
+from hestia.persistence.session import (
+    load_session_state as _load_session_state,
+)
+from hestia.persistence.session import (
+    serialize_session_state as _serialize_session_state,
+)
 
-SAVE_FILE_NAME = "session_state.pickle"
-
-
-def serialize_session_state() -> bytes:
-    return pickle.dumps(st.session_state)
-
-
-def _migrate_legacy_ground_contact(loaded_session_state) -> None:
-    for room in loaded_session_state.rooms:
-        for surface in room.walls_floors_and_ceilings:
-            if hasattr(surface, "is_in_contact_with_ground"):
-                surface.air_or_ground_contact = (
-                    AirOrGround.GROUND
-                    if surface.is_in_contact_with_ground
-                    else AirOrGround.AIR
-                )
-                del surface.is_in_contact_with_ground
+__all__ = ["SAVE_FILE_NAME", "load_session_state", "serialize_session_state"]
 
 
-def load_session_state(uploaded_file: BinaryIO):
-    loaded_session_state = pickle.load(uploaded_file)
+def serialize_session_state():
+    return _serialize_session_state(st.session_state)
 
-    _migrate_legacy_ground_contact(loaded_session_state)
-    st.session_state = loaded_session_state
+
+def load_session_state(uploaded_file):
+    st.session_state = _load_session_state(uploaded_file)

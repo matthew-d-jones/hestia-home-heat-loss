@@ -1,7 +1,7 @@
 import streamlit as st
 
-from data_interface import data_ui
-from initial_data import initialise_data
+from hestia.initial_data import initialise_data
+from hestia.ui.data import data_ui
 
 st.title("Data View")
 

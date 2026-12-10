@@ -1,14 +1,14 @@
 import streamlit as st
 
-from data_interface import calculate_average_yearly_cost
-from heat_loss_charts import display_heat_loss_pie_charts
-from home_improvements import ensure_home_improvements_initialized
-from initial_data import initialise_data
+from hestia.improvements.home_improvements import ensure_home_improvements_initialized
+from hestia.initial_data import initialise_data
+from hestia.ui.charts import display_heat_loss_pie_charts
+from hestia.ui.data import calculate_average_yearly_cost
 
 st.title("Home Improvements")
 
 initialise_data()
-ensure_home_improvements_initialized()
+ensure_home_improvements_initialized(st.session_state)
 
 home_improvements = st.session_state.home_improvements
 if not home_improvements:

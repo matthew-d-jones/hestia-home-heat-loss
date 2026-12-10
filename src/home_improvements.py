@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from hestia.calculations.energy_costs import calculate_payback_time_years
 from hestia.improvements.home_improvements import (
     ConfigurationSnapshot,
     HeatLossBreakdown,
@@ -19,6 +20,7 @@ __all__ = [
     "ConfigurationSnapshot",
     "HeatLossBreakdown",
     "HomeImprovement",
+    "calculate_payback_time_years",
     "describe_configuration_changes",
     "ensure_home_improvements_initialized",
     "record_home_improvement",

@@ -64,3 +64,17 @@ def calculate_average_yearly_cost(
     if not annual_costs:
         raise ValueError("Historical temperature data contains no yearly records.")
     return sum(annual_costs) / len(annual_costs)
+
+
+def calculate_payback_time_years(
+    cost_gbp: float,
+    annual_savings_gbp: float,
+) -> float | None:
+    """Calculate simple payback time in years from upfront cost and annual savings."""
+    if cost_gbp < 0:
+        raise ValueError("Improvement cost cannot be negative.")
+    if cost_gbp == 0:
+        return 0.0
+    if annual_savings_gbp <= 0:
+        return None
+    return cost_gbp / annual_savings_gbp

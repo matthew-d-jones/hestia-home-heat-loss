@@ -9,8 +9,22 @@ from calculations import (
     calculate_heat_loss,
     calculate_heat_loss_by_material_type,
 )
+from hestia.calculations.energy_costs import calculate_payback_time_years
 from materials import Material, MaterialType
 from room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
+
+
+def test_calculate_payback_time_years():
+    assert calculate_payback_time_years(1250.0, 250.0) == 5.0
+
+
+def test_calculate_payback_time_years_is_zero_for_free_improvement():
+    assert calculate_payback_time_years(0.0, 250.0) == 0.0
+
+
+def test_calculate_payback_time_years_is_unavailable_without_savings():
+    assert calculate_payback_time_years(1250.0, 0.0) is None
+    assert calculate_payback_time_years(1250.0, -100.0) is None
 
 
 @pytest.fixture

@@ -40,8 +40,7 @@ def test_recording_improvements_uses_previous_record_as_baseline(monkeypatch):
 
     state.design_outdoor_temperature = -4.0
     assert home_improvements.record_home_improvement(
-        state,
-        "Colder design day", cost_gbp=1250.0
+        state, "Colder design day", cost_gbp=1250.0
     )
     (first,) = state.home_improvements
     assert first.cost_gbp == 1250.0

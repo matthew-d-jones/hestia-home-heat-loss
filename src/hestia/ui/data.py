@@ -14,7 +14,6 @@ from hestia.calculations.energy_costs import (
 from hestia.calculations.heat_loss import calculate_heat_loss_coefficients
 
 TIMESTAMP_COLUMN = "timestamp"
-TEMPERATURE_COLUMN = "temperature"
 HISTORICAL_COST_SETTINGS = {
     "cost_per_kwh": ("historical_cost_per_kwh", 5.79),
     "heating_system_efficiency": ("historical_heating_system_efficiency", 0.9),

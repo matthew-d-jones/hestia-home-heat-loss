@@ -17,10 +17,6 @@ class ThermostatRange:
     include_start: bool = True
 
 
-TimeRange = ThermostatRange
-TemperatureRange = ThermostatRange
-
-
 def _time_to_minutes(value: time) -> int:
     if not isinstance(value, time):
         raise TypeError("Thermostat range start and end values must be time values.")
@@ -99,9 +95,6 @@ def validate_thermostat_ranges(
     if previous_end != 1440:
         raise ValueError("Thermostat time ranges must contiguously cover 24 hours.")
     return ranges
-
-
-validate_time_ranges = validate_thermostat_ranges
 
 
 def _resolve_temperature_ranges(

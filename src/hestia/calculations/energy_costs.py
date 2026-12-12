@@ -1,8 +1,9 @@
-import pandas as pd
+import math
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import time
-from collections.abc import Iterable, Mapping
-import math
+
+import pandas as pd
 
 DESIGN_GROUND_TEMPERATURE = 10.0
 WATTS_TO_KILOWATTS = 0.001
@@ -22,11 +23,13 @@ TemperatureRange = ThermostatRange
 
 def _time_to_minutes(value: time) -> int:
     if not isinstance(value, time):
-        raise ValueError("Thermostat range start and end values must be time values.")
+        raise TypeError("Thermostat range start and end values must be time values.")
     minutes = value.hour * 60 + value.minute
     if value.second or value.microsecond:
         raise ValueError("Thermostat range boundaries must use whole-minute precision.")
-    return 1440 if value.hour == 0 and value.minute == 0 and value != time.min else minutes
+    return (
+        1440 if value.hour == 0 and value.minute == 0 and value != time.min else minutes
+    )
 
 
 def _normalise_range(value: object) -> ThermostatRange:
@@ -49,9 +52,9 @@ def _normalise_range(value: object) -> ThermostatRange:
         )
 
     if not isinstance(start, time) or not isinstance(end, time):
-        raise ValueError("Thermostat range start and end values must be time values.")
+        raise TypeError("Thermostat range start and end values must be time values.")
     if isinstance(temperature, bool) or not isinstance(temperature, (int, float)):
-        raise ValueError("Thermostat range temperatures must be numbers.")
+        raise TypeError("Thermostat range temperatures must be numbers.")
     temperature = float(temperature)
     if not math.isfinite(temperature):
         raise ValueError("Thermostat range temperatures must be finite.")
@@ -109,7 +112,9 @@ def _resolve_temperature_ranges(
     if temperature_ranges is not None:
         return validate_thermostat_ranges(temperature_ranges)
     if min_day_temperature is None or min_night_temperature is None:
-        raise ValueError("Thermostat time ranges or day/night temperatures are required.")
+        raise ValueError(
+            "Thermostat time ranges or day/night temperatures are required."
+        )
     return validate_thermostat_ranges(
         (
             ThermostatRange(time(0, 0), time(6, 0), float(min_night_temperature)),
@@ -129,7 +134,7 @@ def calculate_required_total_kwh(
     air_loss_coefficient: float,
     ground_loss_coefficient: float,
     min_day_temperature: float | Iterable[object] | None = None,
-    min_night_temperature: float | float | None = None,
+    min_night_temperature: float | None = None,
     heating_system_efficiency: float | None = None,
     *,
     temperature_ranges: Iterable[object] | None = None,

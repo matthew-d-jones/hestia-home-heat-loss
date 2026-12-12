@@ -2,11 +2,11 @@ from datetime import UTC, datetime
 from io import BytesIO
 from types import SimpleNamespace
 
-from hestia.persistence.session import load_session_state, serialize_session_state
 from hestia.improvements.home_improvements import (
     ConfigurationSnapshot,
     HomeImprovement,
 )
+from hestia.persistence.session import load_session_state, serialize_session_state
 
 
 def test_serialize_and_load_session_state(monkeypatch):

@@ -1,5 +1,5 @@
 import math
-from datetime import datetime, timedelta, time
+from datetime import datetime, time, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -7,11 +7,11 @@ import streamlit as st
 
 from hestia.calculations.energy_costs import (
     ThermostatRange,
-    calculate_average_yearly_cost as calculate_average_yearly_cost_for_data,
+    calculate_required_total_kwh,
     validate_thermostat_ranges,
 )
 from hestia.calculations.energy_costs import (
-    calculate_required_total_kwh,
+    calculate_average_yearly_cost as calculate_average_yearly_cost_for_data,
 )
 from hestia.calculations.heat_loss import calculate_heat_loss_coefficients
 
@@ -57,9 +57,7 @@ def _calculate_required_total_kwh_for_data(
         if time_ranges is not None
         else thermostat_ranges
     )
-    if supplied_ranges is None and not isinstance(
-        min_day_temperature, (int, float)
-    ):
+    if supplied_ranges is None and not isinstance(min_day_temperature, (int, float)):
         supplied_ranges = min_day_temperature
         if isinstance(min_night_temperature, (int, float)):
             heating_system_efficiency = float(min_night_temperature)
@@ -97,9 +95,7 @@ def _calculate_average_yearly_cost_for_data(
         if time_ranges is not None
         else thermostat_ranges
     )
-    if supplied_ranges is None and not isinstance(
-        min_day_temperature, (int, float)
-    ):
+    if supplied_ranges is None and not isinstance(min_day_temperature, (int, float)):
         supplied_ranges = min_day_temperature
         positional_cost = (
             float(heating_system_efficiency)
@@ -247,9 +243,7 @@ def data_ui():
             )
         )
         for index, range_value in enumerate(ranges):
-            start_col, end_col, temperature_col, remove_col = st.columns(
-                [2, 2, 2, 1]
-            )
+            start_col, end_col, temperature_col, remove_col = st.columns([2, 2, 2, 1])
             with start_col:
                 start_time = st.time_input(
                     f"Start time {index + 1}",

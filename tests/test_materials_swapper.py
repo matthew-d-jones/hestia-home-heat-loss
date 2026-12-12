@@ -5,8 +5,8 @@ from uuid import uuid4
 from streamlit.testing.v1 import AppTest
 
 from hestia.domain.materials import Material
-from hestia.ui.materials_swapper import _swap_material
 from hestia.domain.room import DoorOrWindow, Room, WallFloorOrCeiling
+from hestia.ui.materials_swapper import _swap_material
 
 
 def test_swap_updates_material_ids_and_surface_widget_state():

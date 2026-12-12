@@ -9,12 +9,12 @@ from hestia.calculations.heat_loss import (
     calculate_heat_loss,
     calculate_heat_loss_coefficients,
 )
+from hestia.domain.materials import Material, MaterialType
+from hestia.domain.room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
 from hestia.ui.data import (
     _calculate_average_yearly_cost_for_data,
     _calculate_required_total_kwh_for_data,
 )
-from hestia.domain.materials import Material, MaterialType
-from hestia.domain.room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
 
 
 def test_vectorized_heat_loss_matches_per_timestamp_calculation():

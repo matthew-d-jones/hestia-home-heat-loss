@@ -1,24 +1,26 @@
+from datetime import time
 from unittest.mock import patch
 from uuid import uuid4
 
+import pandas as pd
 import pytest
 import streamlit as st
-
-from hestia.calculations.heat_loss import (
-    _calculate_heat_loss_for_door_or_window as _canonical_calculate_heat_loss_for_door_or_window,
-    _get_material as _canonical_get_material,
-    calculate_heat_loss as _canonical_calculate_heat_loss,
-    calculate_heat_loss_by_material_type as _canonical_calculate_heat_loss_by_material_type,
-)
-from datetime import time
-
-import pandas as pd
 
 from hestia.calculations.energy_costs import (
     ThermostatRange,
     calculate_payback_time_years,
     calculate_required_total_kwh,
     validate_thermostat_ranges,
+)
+from hestia.calculations.heat_loss import (
+    _calculate_heat_loss_for_door_or_window as _canonical_calculate_heat_loss_for_door_or_window,
+)
+from hestia.calculations.heat_loss import _get_material as _canonical_get_material
+from hestia.calculations.heat_loss import (
+    calculate_heat_loss as _canonical_calculate_heat_loss,
+)
+from hestia.calculations.heat_loss import (
+    calculate_heat_loss_by_material_type as _canonical_calculate_heat_loss_by_material_type,
 )
 from hestia.domain.materials import Material, MaterialType
 from hestia.domain.room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling

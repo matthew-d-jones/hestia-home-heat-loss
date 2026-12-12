@@ -10,7 +10,16 @@ from hestia.calculations.heat_loss import (
     calculate_heat_loss as _canonical_calculate_heat_loss,
     calculate_heat_loss_by_material_type as _canonical_calculate_heat_loss_by_material_type,
 )
-from hestia.calculations.energy_costs import calculate_payback_time_years
+from datetime import time
+
+import pandas as pd
+
+from hestia.calculations.energy_costs import (
+    ThermostatRange,
+    calculate_payback_time_years,
+    calculate_required_total_kwh,
+    validate_thermostat_ranges,
+)
 from hestia.domain.materials import Material, MaterialType
 from hestia.domain.room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
 
@@ -64,6 +73,65 @@ def test_calculate_payback_time_years_is_zero_for_free_improvement():
 def test_calculate_payback_time_years_is_unavailable_without_savings():
     assert calculate_payback_time_years(1250.0, 0.0) is None
     assert calculate_payback_time_years(1250.0, -100.0) is None
+
+
+def test_thermostat_ranges_may_wrap_across_midnight():
+    ranges = validate_thermostat_ranges(
+        (
+            ThermostatRange(time(6, 0), time(22, 0), 18.0),
+            ThermostatRange(time(22, 0), time(6, 0), 15.0),
+        )
+    )
+
+    assert ranges == (
+        ThermostatRange(time(6, 0), time(22, 0), 18.0),
+        ThermostatRange(time(22, 0), time(6, 0), 15.0),
+    )
+
+
+@pytest.mark.parametrize(
+    "ranges",
+    (
+        (
+            ThermostatRange(time(0, 0), time(12, 0), 18.0),
+            ThermostatRange(time(13, 0), time(0, 0), 15.0),
+        ),
+        (
+            ThermostatRange(time(0, 0), time(10, 0), 18.0),
+            ThermostatRange(time(8, 0), time(0, 0), 15.0),
+        ),
+    ),
+)
+def test_thermostat_ranges_must_be_contiguous_and_non_overlapping(ranges):
+    with pytest.raises(ValueError):
+        validate_thermostat_ranges(ranges)
+
+
+def test_calculation_uses_custom_thermostat_ranges():
+    temperatures = pd.DataFrame(
+        {"temperature": [10.0, 10.0, 10.0]},
+        index=pd.to_datetime(
+            [
+                "2024-01-01 05:00",
+                "2024-01-01 08:00",
+                "2024-01-01 23:00",
+            ]
+        ),
+    )
+    ranges = (
+        {"start": time(7, 0), "end": time(9, 0), "temperature": 20.0},
+        {"start": time(9, 0), "end": time(7, 0), "temperature": 12.0},
+    )
+
+    actual = calculate_required_total_kwh(
+        temperatures,
+        air_loss_coefficient=10.0,
+        ground_loss_coefficient=0.0,
+        temperature_ranges=ranges,
+        heating_system_efficiency=1.0,
+    )
+
+    assert actual == pytest.approx((20.0 + 100.0 + 20.0) * 0.001)
 
 
 @pytest.fixture

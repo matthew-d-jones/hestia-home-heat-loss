@@ -36,3 +36,13 @@ jobs:
           python-version-file: .python-version
       - run: uv sync --locked
       - run: uv run ruff format --check
+
+  dead_code_check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version-file: .python-version
+      - run: uv sync --locked
+      - run: uv run unref --output-format github

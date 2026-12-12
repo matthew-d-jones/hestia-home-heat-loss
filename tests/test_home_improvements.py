@@ -1,8 +1,8 @@
 from uuid import uuid4
 
-import home_improvements
-from materials import Material, MaterialType
-from room import Room, WallFloorOrCeiling
+from hestia.domain.materials import Material, MaterialType
+from hestia.domain.room import Room, WallFloorOrCeiling
+from hestia.improvements import home_improvements
 
 
 class SessionState(dict):
@@ -25,9 +25,7 @@ def _session_state():
 
 def test_initializes_baseline_for_legacy_session(monkeypatch):
     state = _session_state()
-    monkeypatch.setattr(home_improvements.st, "session_state", state)
-
-    home_improvements.ensure_home_improvements_initialized()
+    home_improvements.ensure_home_improvements_initialized(state)
 
     assert state.home_improvements == []
     assert state.design_outdoor_temperature == -3.0
@@ -38,12 +36,11 @@ def test_initializes_baseline_for_legacy_session(monkeypatch):
 
 def test_recording_improvements_uses_previous_record_as_baseline(monkeypatch):
     state = _session_state()
-    monkeypatch.setattr(home_improvements.st, "session_state", state)
-    home_improvements.ensure_home_improvements_initialized()
+    home_improvements.ensure_home_improvements_initialized(state)
 
     state.design_outdoor_temperature = -4.0
     assert home_improvements.record_home_improvement(
-        "Colder design day", cost_gbp=1250.0
+        state, "Colder design day", cost_gbp=1250.0
     )
     (first,) = state.home_improvements
     assert first.cost_gbp == 1250.0
@@ -59,7 +56,7 @@ def test_recording_improvements_uses_previous_record_as_baseline(monkeypatch):
     assert any("Design outdoor temperature" in change for change in first.changes)
 
     state.rooms[0].volume = 200.0
-    assert home_improvements.record_home_improvement("Larger room")
+    assert home_improvements.record_home_improvement(state, "Larger room")
     second = state.home_improvements[1]
     assert second.heat_loss_before == first.heat_loss_after
     assert second.heat_loss_after == 1518.0
@@ -67,7 +64,7 @@ def test_recording_improvements_uses_previous_record_as_baseline(monkeypatch):
     assert second.air_loss_coefficient_after == (second.air_loss_coefficient_before * 2)
     assert any("volume changed" in change for change in second.changes)
 
-    assert not home_improvements.record_home_improvement("No changes")
+    assert not home_improvements.record_home_improvement(state, "No changes")
     assert len(state.home_improvements) == 2
 
 

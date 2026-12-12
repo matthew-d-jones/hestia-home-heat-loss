@@ -2,8 +2,11 @@ from datetime import UTC, datetime
 from io import BytesIO
 from types import SimpleNamespace
 
-import save_and_load
-from home_improvements import ConfigurationSnapshot, HomeImprovement
+from hestia.improvements.home_improvements import (
+    ConfigurationSnapshot,
+    HomeImprovement,
+)
+from hestia.persistence.session import load_session_state, serialize_session_state
 
 
 def test_serialize_and_load_session_state(monkeypatch):
@@ -35,17 +38,9 @@ def test_serialize_and_load_session_state(monkeypatch):
         home_improvements=[improvement],
         home_improvement_baseline=baseline,
     )
-    monkeypatch.setattr(save_and_load.st, "session_state", original_session_state)
+    serialized_state = serialize_session_state(original_session_state)
+    loaded_state = load_session_state(BytesIO(serialized_state))
 
-    serialized_state = save_and_load.serialize_session_state()
-
-    monkeypatch.setattr(
-        save_and_load.st,
-        "session_state",
-        SimpleNamespace(rooms=[], value="changed"),
-    )
-    save_and_load.load_session_state(BytesIO(serialized_state))
-
-    assert save_and_load.st.session_state.value == "saved"
-    assert save_and_load.st.session_state.home_improvements == [improvement]
-    assert save_and_load.st.session_state.home_improvement_baseline == baseline
+    assert loaded_state.value == "saved"
+    assert loaded_state.home_improvements == [improvement]
+    assert loaded_state.home_improvement_baseline == baseline

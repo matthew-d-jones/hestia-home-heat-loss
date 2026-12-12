@@ -5,13 +5,16 @@ from unittest.mock import patch
 import pandas as pd
 import pytest
 
-from calculations import calculate_heat_loss, calculate_heat_loss_coefficients
-from data_interface import (
+from hestia.calculations.heat_loss import (
+    calculate_heat_loss,
+    calculate_heat_loss_coefficients,
+)
+from hestia.domain.materials import Material, MaterialType
+from hestia.domain.room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
+from hestia.ui.data import (
     _calculate_average_yearly_cost_for_data,
     _calculate_required_total_kwh_for_data,
 )
-from materials import Material, MaterialType
-from room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
 
 
 def test_vectorized_heat_loss_matches_per_timestamp_calculation():
@@ -48,11 +51,14 @@ def test_vectorized_heat_loss_matches_per_timestamp_calculation():
         ),
     )
 
+    materials = [wall, window, floor]
     with patch(
         "streamlit.session_state",
-        SimpleNamespace(materials=[wall, window, floor], rooms=[room]),
+        SimpleNamespace(materials=materials, rooms=[room]),
     ):
-        air_coefficient, ground_coefficient = calculate_heat_loss_coefficients()
+        air_coefficient, ground_coefficient = calculate_heat_loss_coefficients(
+            materials, [room]
+        )
         actual = _calculate_required_total_kwh_for_data(
             temperatures,
             air_coefficient,
@@ -73,6 +79,8 @@ def test_vectorized_heat_loss_matches_per_timestamp_calculation():
             )
             if target_temperature > outdoor_temperature:
                 expected_watt_hours += calculate_heat_loss(
+                    materials,
+                    [room],
                     float(outdoor_temperature),
                     target_temperature,
                     10.0,

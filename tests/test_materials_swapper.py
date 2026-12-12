@@ -4,9 +4,9 @@ from uuid import uuid4
 
 from streamlit.testing.v1 import AppTest
 
-from materials import Material
-from materials_swapper import _swap_material
-from room import DoorOrWindow, Room, WallFloorOrCeiling
+from hestia.domain.materials import Material
+from hestia.domain.room import DoorOrWindow, Room, WallFloorOrCeiling
+from hestia.ui.materials_swapper import _swap_material
 
 
 def test_swap_updates_material_ids_and_surface_widget_state():
@@ -19,7 +19,7 @@ def test_swap_updates_material_ids_and_surface_widget_state():
     )
     room = Room(walls_floors_and_ceilings=[surface])
 
-    with patch("materials_swapper.st.session_state") as session_state:
+    with patch("hestia.ui.materials_swapper.st.session_state") as session_state:
         session_state.materials = [old_material, new_material]
         session_state.rooms = [room]
 
@@ -40,10 +40,10 @@ def test_swap_persists_widget_state_without_default_value_warning(caplog):
     app = AppTest.from_string(
         """
 import streamlit as st
-from materials import Material
-from room import Room, WallFloorOrCeiling
-from materials_swapper import material_swapper_ui
-from rooms_interface import select_material_ui
+from hestia.domain.materials import Material
+from hestia.domain.room import Room, WallFloorOrCeiling
+from hestia.ui.materials_swapper import material_swapper_ui
+from hestia.ui.rooms import select_material_ui
 
 if "materials" not in st.session_state:
     st.session_state.materials = [

@@ -14,6 +14,8 @@ uv run streamlit run src/Home.py
 
 uv will automatically pull dependencies and set up a virtual environment as part of executing this command.
 
+The app is also hosted here: https://hestia-home-heat-loss.streamlit.app/
+
 ## File structure
 
 ```text

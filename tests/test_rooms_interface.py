@@ -4,9 +4,9 @@ from uuid import uuid4
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from materials import Material, MaterialType
-from room import DoorOrWindow, Room, WallFloorOrCeiling
-from rooms_interface import (
+from hestia.domain.materials import Material, MaterialType
+from hestia.domain.room import DoorOrWindow, Room, WallFloorOrCeiling
+from hestia.ui.rooms import (
     _add_door_or_window,
     _delete_door_or_window,
     _set_door_or_window_material,
@@ -25,7 +25,7 @@ def test_add_door_or_window_uses_selected_opening_material(monkeypatch):
     material = Material(type=MaterialType.WINDOW)
     surface = WallFloorOrCeiling(material_id=uuid4())
     monkeypatch.setattr(
-        "rooms_interface.st.session_state",
+        "hestia.ui.rooms.st.session_state",
         SessionState(
             materials=[material],
             rooms=[Room(walls_floors_and_ceilings=[surface])],
@@ -43,7 +43,7 @@ def test_add_door_or_window_rejects_non_opening_material(monkeypatch):
     material = Material(type=MaterialType.WALL)
     surface = WallFloorOrCeiling(material_id=uuid4())
     monkeypatch.setattr(
-        "rooms_interface.st.session_state",
+        "hestia.ui.rooms.st.session_state",
         SessionState(
             materials=[material],
             rooms=[Room(walls_floors_and_ceilings=[surface])],
@@ -66,7 +66,7 @@ def test_set_and_delete_door_or_window(monkeypatch):
         rooms=[Room(walls_floors_and_ceilings=[surface])],
     )
     session_state[f"{opening.id}_material_select"] = new_material.id
-    monkeypatch.setattr("rooms_interface.st.session_state", session_state)
+    monkeypatch.setattr("hestia.ui.rooms.st.session_state", session_state)
 
     _set_door_or_window_material(opening.id)
     assert opening.material_id == new_material.id
@@ -79,9 +79,9 @@ def test_door_or_window_widgets_add_edit_and_delete():
     app = AppTest.from_string(
         """
 import streamlit as st
-from materials import Material, MaterialType
-from room import Room, WallFloorOrCeiling
-from rooms_interface import doors_and_windows_ui
+from hestia.domain.materials import Material, MaterialType
+from hestia.domain.room import Room, WallFloorOrCeiling
+from hestia.ui.rooms import doors_and_windows_ui
 
 if "materials" not in st.session_state:
     st.session_state.materials = [

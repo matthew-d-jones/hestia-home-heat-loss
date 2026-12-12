@@ -35,8 +35,4 @@ data/                     Historical weather data used by the application
 ```
 
 The `src/hestia` package separates domain models and calculations from
-Streamlit-specific code. Modules in the top level of `src` remain as
-backward-compatible imports while existing users migrate to the
-`hestia` package.
-
-This project is licensed under the BSD 2-Clause License. See [LICENSE](LICENSE).
+Streamlit-specific code.

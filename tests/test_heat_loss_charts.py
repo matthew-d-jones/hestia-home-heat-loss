@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 
-import heat_loss_charts
-from materials import MaterialType
+from hestia.ui import charts as heat_loss_charts
+from hestia.domain.materials import MaterialType
 
 
 def test_horizontal_charts_render_in_three_columns(monkeypatch):

@@ -2,16 +2,55 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
+import streamlit as st
 
-from calculations import (
-    _calculate_heat_loss_for_door_or_window,
-    _get_material,
-    calculate_heat_loss,
-    calculate_heat_loss_by_material_type,
+from hestia.calculations.heat_loss import (
+    _calculate_heat_loss_for_door_or_window as _canonical_calculate_heat_loss_for_door_or_window,
+    _get_material as _canonical_get_material,
+    calculate_heat_loss as _canonical_calculate_heat_loss,
+    calculate_heat_loss_by_material_type as _canonical_calculate_heat_loss_by_material_type,
 )
 from hestia.calculations.energy_costs import calculate_payback_time_years
-from materials import Material, MaterialType
-from room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
+from hestia.domain.materials import Material, MaterialType
+from hestia.domain.room import AirOrGround, DoorOrWindow, Room, WallFloorOrCeiling
+
+
+def _get_material(material_id):
+    return _canonical_get_material(material_id, st.session_state.materials)
+
+
+def _calculate_heat_loss_for_door_or_window(door_or_window, delta_t):
+    return _canonical_calculate_heat_loss_for_door_or_window(
+        door_or_window, delta_t, st.session_state.materials
+    )
+
+
+def calculate_heat_loss(
+    design_outdoor_temperature,
+    design_indoor_temperature,
+    design_ground_temperature,
+):
+    return _canonical_calculate_heat_loss(
+        st.session_state.materials,
+        st.session_state.rooms,
+        design_outdoor_temperature,
+        design_indoor_temperature,
+        design_ground_temperature,
+    )
+
+
+def calculate_heat_loss_by_material_type(
+    design_outdoor_temperature,
+    design_indoor_temperature,
+    design_ground_temperature,
+):
+    return _canonical_calculate_heat_loss_by_material_type(
+        st.session_state.materials,
+        st.session_state.rooms,
+        design_outdoor_temperature,
+        design_indoor_temperature,
+        design_ground_temperature,
+    )
 
 
 def test_calculate_payback_time_years():

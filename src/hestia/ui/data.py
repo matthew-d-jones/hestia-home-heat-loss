@@ -1,4 +1,5 @@
 import math
+from collections.abc import Iterable
 from datetime import datetime, time, timedelta
 from pathlib import Path
 
@@ -42,13 +43,13 @@ def _calculate_required_total_kwh_for_data(
     temperature_data: pd.DataFrame,
     air_loss_coefficient: float,
     ground_loss_coefficient: float,
-    min_day_temperature: float | object | None = None,
+    min_day_temperature: float | Iterable[object] | None = None,
     min_night_temperature: float | None = None,
     heating_system_efficiency: float | None = None,
     *,
-    temperature_ranges: object | None = None,
-    time_ranges: object | None = None,
-    thermostat_ranges: object | None = None,
+    temperature_ranges: Iterable[object] | None = None,
+    time_ranges: Iterable[object] | None = None,
+    thermostat_ranges: Iterable[object] | None = None,
 ) -> float:
     supplied_ranges = (
         temperature_ranges
@@ -79,14 +80,14 @@ def _calculate_average_yearly_cost_for_data(
     temperature_data: pd.DataFrame,
     air_loss_coefficient: float,
     ground_loss_coefficient: float,
-    min_day_temperature: float | object | None = None,
+    min_day_temperature: float | Iterable[object] | None = None,
     min_night_temperature: float | None = None,
     heating_system_efficiency: float | None = None,
     cost_per_kwh: float | None = None,
     *,
-    temperature_ranges: object | None = None,
-    time_ranges: object | None = None,
-    thermostat_ranges: object | None = None,
+    temperature_ranges: Iterable[object] | None = None,
+    time_ranges: Iterable[object] | None = None,
+    thermostat_ranges: Iterable[object] | None = None,
 ) -> float:
     supplied_ranges = (
         temperature_ranges
@@ -167,9 +168,11 @@ def calculate_average_yearly_cost(
         _get_temperature_data(),
         air_loss_coefficient,
         ground_loss_coefficient,
-        _get_historical_thermostat_ranges(),
-        _get_historical_cost_setting("heating_system_efficiency"),
-        _get_historical_cost_setting("cost_per_kwh"),
+        temperature_ranges=_get_historical_thermostat_ranges(),
+        heating_system_efficiency=_get_historical_cost_setting(
+            "heating_system_efficiency"
+        ),
+        cost_per_kwh=_get_historical_cost_setting("cost_per_kwh"),
     )
 
 
@@ -186,8 +189,8 @@ def _calculate_required_total_kwh(
         temperature_data,
         air_loss_coefficient,
         ground_loss_coefficient,
-        temperature_ranges,
-        heating_system_efficiency,
+        temperature_ranges=temperature_ranges,
+        heating_system_efficiency=heating_system_efficiency,
     )
 
 
